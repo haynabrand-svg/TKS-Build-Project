@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOOR III — Reconstruction virtuelle</title>
+<meta name="description" content="Reconstruction virtuelle interactive de la centrale solaire à tour NOOR III (150 MW, Ouarzazate) : maquette 3D décomposable, fiches des équipements, simulation d’une journée avec stockage de sels fondus.">
+<style>
+:root{
+  --bg:#f6f1e8; --panel:#fffdf8; --ink:#1f2328; --muted:#555a61; --line:#d9cfbd;
+  --accent:#b8390a; --accent-ink:#ffffff; --cold:#1f7a8c;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:8px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+[hidden]{display:none !important}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:var(--r);z-index:10}
+.skip:focus{left:8px}
+.head{padding:16px 0 10px;border-bottom:1px solid var(--line)}
+.kicker{margin:0;color:var(--muted);font-size:14px}
+h1{margin:0 0 8px;font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:700;letter-spacing:-0.01em}
+h2{margin:0 0 6px;font-size:clamp(21px,2.4vw,26px);line-height:1.25;font-weight:700}
+h3{margin:18px 0 6px;font-size:17px;font-weight:650}
+.sub{margin:8px 0 10px;max-width:70ch;font-size:17px}
+.intro{display:grid;grid-template-columns:1fr;column-gap:32px}
+@media (min-width:1000px){.intro{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.intro summary{grid-column:1/-1}.intro .sub{margin:0}.intro .status{align-self:end}}
+.intro summary{cursor:pointer;font-weight:600;min-height:40px;padding:8px 0;font-size:15px}
+.head-row{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:4px}
+.status{margin:0;max-width:70ch;color:var(--muted);font-size:14px}
+main{padding-bottom:40px}
+section{margin-top:44px}
+.lead{margin:0 0 16px;max-width:70ch;color:var(--muted)}
+.note{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:8px 14px;background:var(--panel);color:var(--ink);border:1px solid #b9ad97;border-radius:var(--r);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.icon{min-width:40px;padding:8px 0;font-size:18px;line-height:1}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:24px;align-items:start;margin-top:28px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.stage{position:relative;background:#e6eef2;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;height:min(58vh,600px);min-height:360px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+.stage canvas:active{cursor:grabbing}
+.timebar{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.timebar input{flex:1;min-width:140px;accent-color:var(--accent);height:32px}
+.timebar output{min-width:5ch;font-variant-numeric:tabular-nums;font-weight:650}
+.selbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;min-height:40px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.tile span{display:block;color:var(--muted);font-size:13px}
+.tile strong{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+.mode{margin:10px 0 0;max-width:70ch}
+
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.sheet h2{margin-top:2px}
+.sheet .group{margin:0 0 10px;color:var(--muted);font-size:14px}
+.sheet h3{font-size:15px;margin:16px 0 4px}
+.sheet p{margin:0 0 8px}
+.sheet ol{margin:0;padding-left:20px}
+.sheet li{margin-bottom:4px}
+.sheet .nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+dl.live{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+dl.live dt{color:var(--muted);font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+dl.live dd{margin:0;font-weight:650;text-align:right;font-variant-numeric:tabular-nums;padding:4px 0;border-bottom:1px solid var(--line)}
+.refs-list{list-style:none;margin:0;padding:0}
+.refs-list li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.refs-list small{display:block;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;background:#fff;border:1px solid #b9ad97;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.assume{color:var(--muted);font-size:14px}
+.tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #b9ad97;border-radius:4px;font-size:12px;color:var(--muted);font-weight:500}
+
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.card{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:84px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--accent)}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.card svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card b{font-size:15px;line-height:1.25}
+.card small{color:var(--muted);font-size:13px}
+
+.sim-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.ctrl{margin-bottom:16px}
+.ctrl label{font-weight:600;font-size:15px}
+.ctop{display:flex;justify-content:space-between;gap:8px}
+.ctop output{font-weight:700;font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.ctrl small{display:block;color:var(--muted);font-size:13px}
+.ctrl select{width:100%;font:inherit;min-height:42px;padding:6px 8px;border:1px solid #b9ad97;border-radius:var(--r);background:#fff;margin-top:4px}
+.ctrl.check{display:flex;gap:10px;align-items:center;min-height:44px}
+.ctrl.check label{flex:1;display:block;padding:8px 0;min-height:44px}
+.ctrl.check input{width:22px;height:22px;accent-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.legend{list-style:none;margin:0 0 6px;padding:0;display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:4px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.chart svg{display:block;touch-action:pan-y}
+.chart text{font:12px var(--font);fill:#555a61}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps button{font:inherit;text-align:left;width:100%;height:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;min-height:92px}
+.steps button:hover{border-color:var(--accent)}
+.steps button::before{content:counter(s);display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;margin-bottom:6px}
+.steps b{display:block}
+.steps small{color:var(--muted);font-size:14px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{color:var(--muted);width:44%}
+.tbl small{display:block;color:var(--muted);font-size:13px}
+.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:14px}
+
+@media (max-width:1000px){
+  .hero,.sim-grid,.two{grid-template-columns:1fr}
+  .sheet{position:static;max-height:none}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .stage{height:min(58vh,440px);min-height:320px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important;transition:none !important;animation:none !important}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#parts" data-i18n="head.skip">Aller aux composants</a>
+<header class="head">
+  <div class="wrap">
+    <div class="head-row"><p class="kicker" data-i18n="head.kicker"></p><button class="btn" id="lang" type="button"></button></div>
+    <h1 data-i18n="head.title"></h1>
+    <details class="intro" id="intro" open>
+      <summary data-i18n="head.about"></summary>
+      <p class="sub" data-i18n="head.sub"></p>
+      <p class="status" data-i18n="head.status"></p>
+    </details>
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p class="status">Cette page a besoin de JavaScript. This page needs JavaScript.</p></noscript>
+  <section class="hero" aria-labelledby="stageTitle">
+    <div class="stage-col">
+      <h2 id="stageTitle" data-i18n="stage.title"></h2>
+      <div class="toolbar" role="group" aria-labelledby="stageTitle">
+        <button class="btn" id="bExplode" type="button" aria-pressed="false" data-i18n="stage.explode"></button>
+        <button class="btn" id="bRecompose" type="button" aria-pressed="true" data-i18n="stage.recompose"></button>
+        <button class="btn" id="bLabels" type="button" aria-pressed="false" data-i18n="stage.labels"></button>
+        <button class="btn" id="bReset" type="button" data-i18n="stage.resetView"></button>
+        <button class="btn icon" id="bZoomIn" type="button" data-i18n-aria="stage.zoomIn" aria-label="Zoom avant">+</button>
+        <button class="btn icon" id="bZoomOut" type="button" data-i18n-aria="stage.zoomOut" aria-label="Zoom arrière">−</button>
+      </div>
+      <div class="stage" id="stage"><canvas id="model" tabindex="0" role="img"></canvas></div>
+      <div class="timebar">
+        <button class="btn" id="bPlay" type="button"></button>
+        <label for="hour" data-i18n="stage.hour"></label>
+        <input id="hour" type="range" min="0" max="23.75" step="0.25" value="13">
+        <output id="hourOut" for="hour"></output>
+      </div>
+      <p class="note" id="stageNote"></p>
+      <p class="note" data-i18n="stage.hint"></p>
+      <div class="selbar" id="selbar"><span id="selName"></span><button class="btn" id="bOpen" type="button" data-i18n="stage.openSheet" hidden></button></div>
+      <div class="tiles" id="tiles"></div>
+      <p class="mode" id="modeMsg"></p>
+    </div>
+    <aside class="sheet" id="sheet" aria-labelledby="sheetTitle" tabindex="-1">
+      <div id="sheetBody"></div>
+    </aside>
+  </section>
+
+  <section id="parts" aria-labelledby="partsTitle">
+    <h2 id="partsTitle" data-i18n="parts.title"></h2>
+    <p class="lead" data-i18n="parts.lead"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="sim" aria-labelledby="simTitle">
+    <h2 id="simTitle" data-i18n="sim.title"></h2>
+    <p class="lead" data-i18n="sim.lead"></p>
+    <div class="sim-grid">
+      <div class="controls">
+        <div class="ctrl"><label for="season" data-i18n="sim.season"></label>
+          <select id="season"><option value="winter"></option><option value="equinox"></option><option value="summer"></option></select></div>
+        <div class="ctrl"><div class="ctop"><label for="clarity" data-i18n="sim.clarity"></label><output id="clarityOut" for="clarity"></output></div>
+          <input id="clarity" type="range" min="20" max="100" step="5" value="100"><small data-i18n="sim.clarityHelp"></small></div>
+        <div class="ctrl check"><input id="cloud" type="checkbox"><label for="cloud" data-i18n="sim.cloud"></label></div>
+        <div class="ctrl"><div class="ctop"><label for="frac" data-i18n="sim.frac"></label><output id="fracOut" for="frac"></output></div>
+          <input id="frac" type="range" min="20" max="100" step="5" value="70"><small data-i18n="sim.fracHelp"></small></div>
+        <div class="ctrl"><div class="ctop"><label for="soc0" data-i18n="sim.soc0"></label><output id="soc0Out" for="soc0"></output></div>
+          <input id="soc0" type="range" min="0" max="100" step="5" value="20"><small data-i18n="sim.soc0Help"></small></div>
+        <button class="btn" id="bSimReset" type="button" data-i18n="sim.reset"></button>
+      </div>
+      <div class="results">
+        <div class="kpis" id="kpis"></div>
+        <ul class="legend" id="legend"></ul>
+        <div id="chartHeat" class="chart"></div>
+        <div id="chartSoc" class="chart"></div>
+        <p class="note" id="closure"></p>
+        <p class="note" data-i18n="sim.unitsNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="chain" aria-labelledby="chainTitle">
+    <h2 id="chainTitle" data-i18n="chain.title"></h2>
+    <p class="lead" data-i18n="chain.lead"></p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section id="refs" aria-labelledby="refsTitle">
+    <h2 id="refsTitle" data-i18n="refs.title"></h2>
+    <p class="lead" data-i18n="refs.lead"></p>
+    <div class="two">
+      <div><h3 data-i18n="refs.published"></h3><table class="tbl" id="tPub"></table></div>
+      <div><h3 data-i18n="refs.assumed"></h3><table class="tbl" id="tAss"></table></div>
+    </div>
+    <p class="note" data-i18n="refs.limits"></p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><p data-i18n="foot"></p></div></footer>
+<script>
+/* NOOR III — modèle simplifié (UMD). Toutes les constantes marquées ILLUSTRATIF sont des hypothèses. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.NoorModel = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const DEG = Math.PI / 180;
+  const K = {
+    LAT: 31.0,            // latitude d'Ouarzazate, arrondie
+    AREA: 1.3e6,          // m², surface réfléchissante (SolarPACES/NREL, Sener : ≈ 1,3 M m²)
+    ETA_OPT: 0.55,        // ILLUSTRATIF : rendement global champ + récepteur à 60° d'élévation
+    BLOCK_TH: 400,        // ILLUSTRATIF : puissance thermique du bloc turbine à 100 %, MWth
+    ETA_CONV: 0.375,      // ILLUSTRATIF : 400 MWth × 0,375 = 150 MW brut
+    P_MAX: 150,           // MW brut (publié)
+    CAP: 3000,            // MWhth = 7,5 h × 400 MWth (Sener : 7,5 h ; SolarPACES : 7 h)
+    MIN_LOAD: 0.2,        // ILLUSTRATIF : charge minimale du bloc (part des 400 MWth)
+    LOSS_H: 0.0004,       // ILLUSTRATIF : perte thermique du stockage, part du contenu par heure
+    DT: 0.25,             // h
+    CLOUD: { from: 12, to: 14, factor: 0.15 }, // ILLUSTRATIF : passage nuageux
+  };
+  const DECL = { winter: -23.4, equinox: 0, summer: 23.4 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /** Position du soleil. Repère local E (est), N (nord), U (haut). */
+  function sun(hour, season) {
+    const dec = (DECL[season] !== undefined ? DECL[season] : 0) * DEG, lat = K.LAT * DEG;
+    const h = (hour - 12) * 15 * DEG;
+    const up = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(h);
+    const E = -Math.cos(dec) * Math.sin(h);
+    const N = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(h);
+    return { E, N, up, elev: Math.asin(clamp(up, -1, 1)) / DEG };
+  }
+
+  /** DNI de ciel clair (Meinel) × clarté. W/m². */
+  function dni(sinEl, clarity) {
+    if (sinEl <= 0.02) return 0;
+    const am = Math.min(38, 1 / sinEl);
+    return 1353 * Math.pow(0.7, Math.pow(am, 0.678)) * clamp(clarity, 0, 1);
+  }
+  const SIN60 = Math.sin(60 * DEG);
+  function etaOpt(sinEl) {
+    if (sinEl <= 0) return 0;
+    return Math.min(0.62, K.ETA_OPT * (0.6 + 0.4 * sinEl) / (0.6 + 0.4 * SIN60));
+  }
+
+  /** Un pas. Énergies en MWhth sur dt heures. */
+  function step(soc, solarMW, frac, dt) {
+    dt = dt || K.DT;
+    const need = K.BLOCK_TH * clamp(frac, K.MIN_LOAD, 1) * dt;
+    const minE = K.MIN_LOAD * K.BLOCK_TH * dt;
+    const loss = soc * K.LOSS_H * dt;
+    const s = soc - loss;
+    const sol = solarMW * dt;
+    let direct = Math.min(sol, need);
+    let dis = Math.min(need - direct, s);
+    if (direct + dis < minE - 1e-12) { direct = 0; dis = 0; }
+    const toBlock = direct + dis;
+    const surplus = sol - direct;
+    const charge = Math.min(surplus, K.CAP - s);
+    const spill = surplus - charge;
+    const socEnd = s + charge - dis;
+    const elec = toBlock / dt * K.ETA_CONV;
+    return { sol, direct, dis, toBlock, charge, spill, loss, socEnd, elec, need };
+  }
+
+  function modeOf(r) {
+    if (r.toBlock <= 1e-9) return r.charge > 1e-9 ? 'charge_only' : 'off';
+    if (r.spill > 0.5 * K.DT) return 'spill';
+    if (r.dis > 1e-9 && r.direct > 1e-9) return 'mixed';
+    if (r.dis > 1e-9) return 'discharge';
+    if (r.charge > 1e-9) return 'charge';
+    return 'direct';
+  }
+
+  /** Journée complète, pas de 15 min. opts : season, clarity (0–1), cloud (bool), frac (0,2–1), soc0 (0–1). */
+  function simulateDay(opts) {
+    const o = Object.assign({ season: 'equinox', clarity: 1, cloud: false, frac: 1, soc0: 0.2 }, opts || {});
+    let soc = clamp(o.soc0, 0, 1) * K.CAP;
+    const soc0 = soc, steps = [];
+    const T = { solar: 0, toBlock: 0, elec: 0, spill: 0, loss: 0, charge: 0, dis: 0, nightHours: 0, socMax: soc, socMin: soc };
+    const n = Math.round(24 / K.DT);
+    for (let i = 0; i < n; i++) {
+      const hour = i * K.DT, mid = hour + K.DT / 2;
+      const sn = sun(mid, o.season);
+      let d = dni(sn.up, o.clarity);
+      if (o.cloud && mid >= K.CLOUD.from && mid < K.CLOUD.to) d *= K.CLOUD.factor;
+      const eta = etaOpt(sn.up);
+      const solarMW = d * K.AREA * eta / 1e6;
+      const r = step(soc, solarMW, o.frac, K.DT);
+      soc = r.socEnd;
+      const st = Object.assign({ i, hour, sun: sn, dni: d, eta, solarMW, soc: r.socEnd, socFrac: r.socEnd / K.CAP, elecMW: r.elec,
+        toBlockMW: r.toBlock / K.DT, spillMW: r.spill / K.DT, socStart: soc - r.charge + r.dis + r.loss }, r);
+      st.mode = modeOf(st);
+      steps.push(st);
+      T.solar += r.sol; T.toBlock += r.toBlock; T.elec += r.toBlock * K.ETA_CONV; T.spill += r.spill; T.loss += r.loss;
+      T.charge += r.charge; T.dis += r.dis;
+      if (sn.up <= 0 && r.elec > 0) T.nightHours += K.DT;
+      T.socMax = Math.max(T.socMax, soc); T.socMin = Math.min(T.socMin, soc);
+    }
+    T.socStart = soc0; T.socEnd = soc;
+    T.residual = (T.solar + soc0) - (T.toBlock + T.spill + T.loss + soc); // doit valoir 0
+    return { opts: o, steps, totals: T };
+  }
+
+  function at(day, hour) {
+    const i = clamp(Math.floor(hour / K.DT), 0, day.steps.length - 1);
+    return day.steps[i];
+  }
+
+  return { K, DECL, sun, dni, etaOpt, step, modeOf, simulateDay, at, clamp };
+});
+
+</script>
+<script>
+/* NOOR III — scène 3D orthographique en Canvas 2D (UMD).
+   Faces triées en profondeur (algorithme du peintre), faces cachées éliminées avec des normales explicites,
+   héliostats orientés selon la loi de réflexion (normale = bissectrice soleil–récepteur). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.NoorScene = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const TH = 56;                 // hauteur de tour dans la scène (unités arbitraires, non à l'échelle)
+  const REC_Y0 = TH - 1;
+  const ACCENT = [194, 65, 12];
+  const PART_IDS = ['field', 'tower', 'receiver', 'coldTank', 'hotTank', 'steam', 'turbine', 'generator', 'grid', 'condenser'];
+  const PAD_R = 17.5;            // plateforme centrale : la tour et le bloc de puissance sont au cœur du champ
+  const LAYOUT = {
+    field: [0, 0, 0], tower: [0, 0, 0], receiver: [0, 0, 0],
+    coldTank: [-10, 0.5, -9], hotTank: [-3, 0.5, -12.5], steam: [7, 0.5, -6], turbine: [8.5, 0.5, 1.5],
+    generator: [8.5, 0.5, 7.5], grid: [2, 0.5, 12.5], condenser: [-7, 0.5, 7],
+  };
+  const EXPL = {
+    field: [0, 0, 0], tower: [0, 0, 0], receiver: [0, 18, 0],
+    coldTank: [-12, 11, -8], hotTank: [-2, 11, -16], steam: [16, 21, -12], turbine: [26, 21, 2],
+    generator: [26, 21, 14], grid: [8, 21, 28], condenser: [-26, 30, 16],
+  };
+  const LOCAL_BOX = {
+    field: [-66, 66, 0, 2, -66, 66], tower: [-3.2, 3.2, 0, TH, -3.2, 3.2], receiver: [-3.4, 3.4, REC_Y0, TH + 8, -3.4, 3.4],
+    coldTank: [-4.2, 4.2, 0, 9, -4.2, 4.2], hotTank: [-4.2, 4.2, 0, 9, -4.2, 4.2], steam: [-3.5, 3.5, 0, 9, -3, 3],
+    turbine: [-3.8, 3.8, 0, 6, -2.4, 2.4], generator: [-2.2, 2.2, 0, 4, -2, 2], grid: [-3, 3, 0, 8, -2.4, 2.4],
+    condenser: [-5.2, 5.2, 0, 5, -5.2, 5.2],
+  };
+  const ANCHOR = {
+    field: [0, 1.5, 44], tower: [0, TH * 0.5, 0], receiver: [0, TH + 7, 0], hotTank: [0, 10, 0], coldTank: [0, 10, 0],
+    steam: [0, 10, 0], turbine: [0, 7, 0], generator: [0, 5, 0], grid: [0, 9, 0], condenser: [0, 6.5, 0],
+  };
+  const FOCUS_ZOOM = { field: 1.15, tower: 1.9, receiver: 2.8, coldTank: 3.2, hotTank: 3.2, steam: 3.4, turbine: 3.4, generator: 3.6, grid: 3.4, condenser: 3.2 };
+
+  const v = {
+    add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+    dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+  function origin(id, e) {
+    const l = LAYOUT[id], x = EXPL[id];
+    return [l[0] + x[0] * e, l[1] + x[1] * e, l[2] + x[2] * e];
+  }
+  function bounds(e) {
+    let b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+    for (const id of PART_IDS) {
+      const o = origin(id, e), L = LOCAL_BOX[id];
+      b[0] = Math.min(b[0], o[0] + L[0]); b[1] = Math.max(b[1], o[0] + L[1]);
+      b[2] = Math.min(b[2], o[1] + L[2]); b[3] = Math.max(b[3], o[1] + L[3]);
+      b[4] = Math.min(b[4], o[2] + L[4]); b[5] = Math.max(b[5], o[2] + L[5]);
+    }
+    return { x0: b[0], x1: b[1], y0: b[2], y1: b[3], z0: b[4], z1: b[5] };
+  }
+  function partCenter(id, e) {
+    const o = origin(id, e), L = LOCAL_BOX[id];
+    return [o[0] + (L[0] + L[1]) / 2, o[1] + (L[2] + L[3]) / 2, o[2] + (L[4] + L[5]) / 2];
+  }
+  function partAnchor(id, e) { const o = origin(id, e), a = ANCHOR[id]; return [o[0] + a[0], o[1] + a[1], o[2] + a[2]]; }
+
+  /* Caméra orthographique. depth z2 : plus grand = plus proche du spectateur. */
+  function makeCam(S, W, H) {
+    const e = S.e || 0, b = bounds(e);
+    const cxz = [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
+    let Rh = 0;
+    for (const id of PART_IDS) {
+      const o = origin(id, e), L = LOCAL_BOX[id];
+      for (const x of [L[0], L[1]]) for (const z of [L[4], L[5]]) Rh = Math.max(Rh, Math.hypot(o[0] + x - cxz[0], o[2] + z - cxz[1]));
+    }
+    Rh += 3;
+    const Hh = (b.y1 - b.y0) / 2 + 2;
+    let center = [cxz[0], (b.y0 + b.y1) / 2, cxz[1]];
+    const fx = S.fx || 0;
+    if (fx > 0 && S.fid) center = [lerp(center[0], partCenter(S.fid, e)[0], fx), lerp(center[1], partCenter(S.fid, e)[1], fx), lerp(center[2], partCenter(S.fid, e)[2], fx)];
+    const sp = Math.sin(S.pitch), cp = Math.cos(S.pitch), sy = Math.sin(S.yaw), cy = Math.cos(S.yaw);
+    const fit = Math.min((W * 0.5) / Rh, (H * 0.5) / (Rh * sp + Hh * cp)) * 1.0;
+    const scale = fit * S.zoom * (1 + (S.focusZoom || 1.7) * fx - fx);
+    const C = [cp * sy, sp, cp * cy];       // direction vers la caméra, dans le monde
+    function proj(p) {
+      const x = p[0] - center[0], y = p[1] - center[1], z = p[2] - center[2];
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+      return [W / 2 + x1 * scale, H * 0.5 - y2 * scale, z2];
+    }
+    return { proj, C, scale, center, Rh, Hh };
+  }
+
+  /* ---------- constructeurs de faces ---------- */
+  function poly(items, pts, n, col, part, extra) { items.push(Object.assign({ k: 'poly', pts, n, col, part }, extra || {})); }
+  function box(items, part, cx, cz, w, d, y0, h, col, o) {
+    const x0 = o[0] + cx - w / 2, x1 = o[0] + cx + w / 2, z0 = o[2] + cz - d / 2, z1 = o[2] + cz + d / 2, ya = o[1] + y0, yb = ya + h;
+    poly(items, [[x0, yb, z0], [x1, yb, z0], [x1, yb, z1], [x0, yb, z1]], [0, 1, 0], mixc(col, [255, 255, 255], 0.12), part);
+    poly(items, [[x1, ya, z0], [x1, ya, z1], [x1, yb, z1], [x1, yb, z0]], [1, 0, 0], col, part);
+    poly(items, [[x0, ya, z0], [x0, ya, z1], [x0, yb, z1], [x0, yb, z0]], [-1, 0, 0], col, part);
+    poly(items, [[x0, ya, z1], [x1, ya, z1], [x1, yb, z1], [x0, yb, z1]], [0, 0, 1], col, part);
+    poly(items, [[x0, ya, z0], [x1, ya, z0], [x1, yb, z0], [x0, yb, z0]], [0, 0, -1], col, part);
+  }
+  function frustum(items, part, cx, cz, y0, y1, r0, r1, nSeg, col, capCol, o, rot) {
+    rot = rot || 0;
+    const h = y1 - y0, X = o[0] + cx, Z = o[2] + cz, Y0 = o[1] + y0, Y1 = o[1] + y1, top = [];
+    for (let i = 0; i < nSeg; i++) {
+      const a0 = rot + i * 2 * Math.PI / nSeg, a1 = rot + (i + 1) * 2 * Math.PI / nSeg, am = (a0 + a1) / 2;
+      poly(items, [[X + Math.cos(a0) * r0, Y0, Z + Math.sin(a0) * r0], [X + Math.cos(a1) * r0, Y0, Z + Math.sin(a1) * r0],
+        [X + Math.cos(a1) * r1, Y1, Z + Math.sin(a1) * r1], [X + Math.cos(a0) * r1, Y1, Z + Math.sin(a0) * r1]],
+        v.norm([Math.cos(am) * h, r0 - r1, Math.sin(am) * h]), col, part);
+      top.push([X + Math.cos(a0) * r1, Y1, Z + Math.sin(a0) * r1]);
+    }
+    if (r1 > 0 && capCol) poly(items, top, [0, 1, 0], capCol, part);
+  }
+  function seg(items, a, b, col, w, pipe, extra) {
+    const L = v.len(v.sub(b, a)), n = Math.max(1, Math.ceil(L / 5));
+    for (let i = 0; i < n; i++) {
+      const p = v.add(a, v.mul(v.sub(b, a), i / n)), q = v.add(a, v.mul(v.sub(b, a), (i + 1) / n));
+      items.push(Object.assign({ k: 'line', pts: [p, q], col, w, pipe, bias: 0.6 }, extra || {}));
+    }
+  }
+  function path(items, pts, col, w, pipe, extra) { for (let i = 0; i < pts.length - 1; i++) seg(items, pts[i], pts[i + 1], col, w, pipe, extra); }
+
+  /* ---------- héliostats ---------- */
+  const MIRROR_POS = (function () {
+    const out = [], lanes = [-0.45, 1.05];                 // deux allées radiales, comme sur la photo de la centrale
+    for (let i = 0; i <= 10; i++) {
+      const R = 22 + i * 4, n = Math.round(2 * Math.PI * R / 3.0);
+      for (let k = 0; k < n; k++) {
+        const a = (k + (i % 2) * 0.5) / n * 2 * Math.PI, x = Math.cos(a) * R, z = Math.sin(a) * R;
+        if (lanes.some(la => Math.abs(-x * Math.sin(la) + z * Math.cos(la)) < 2.4)) continue;
+        out.push([x, z]);
+      }
+    }
+    return out;
+  })();
+
+  /** Normale d'un héliostat en (x,z) : bissectrice entre la direction du soleil S et celle du récepteur. */
+  function heliostatNormal(P, R, S) { return v.norm(v.add(S, v.norm(v.sub(R, P)))); }
+
+  function mirrorQuad(P, N) {
+    let u = v.cross([0, 1, 0], N);
+    if (v.len(u) < 1e-6) u = [1, 0, 0];
+    u = v.norm(u);
+    const w = v.cross(N, u);
+    const a = v.mul(u, 1.4), b = v.mul(w, 1.45);
+    return [v.add(v.add(P, a), b), v.add(v.sub(P, a), b), v.sub(v.sub(P, a), b), v.sub(v.add(P, a), b)];
+  }
+
+  /* ---------- construction de la scène ---------- */
+  function build(S) {
+    const items = [], flat = [], beams = [];
+    const e = S.e || 0, up = S.sun ? S.sun.up : 0.5;
+    const Sv = v.norm([S.sun.E, S.sun.up, -S.sun.N]);        // direction du soleil dans le monde (x = Est, z = -Nord)
+    const sunUp = Sv[1] > 0.02;
+    const of = origin('field', e), ot = origin('tower', e), orr = origin('receiver', e);
+    const R = [orr[0], orr[1] + REC_Y0 + 4, orr[2]];         // point visé : milieu du récepteur
+    const solar = clamp(S.solarMW / 700, 0, 1);
+
+    // sol : dalle de maquette
+    const b = bounds(e), m = 8;
+    const gx0 = b.x0 - m, gx1 = b.x1 + m, gz0 = b.z0 - m, gz1 = b.z1 + m;
+    const ground = { k: 'ground', x0: gx0, x1: gx1, z0: gz0, z1: gz1 };
+
+    // héliostats
+    const mir = [];
+    for (let i = 0; i < MIRROR_POS.length; i++) {
+      const P = [of[0] + MIRROR_POS[i][0], of[1] + 1.3, of[2] + MIRROR_POS[i][1]];
+      const N = sunUp ? heliostatNormal(P, R, Sv) : [0, -1, 0];
+      mir.push({ P, N });
+      const front = v.dot(N, S.C) > 0;
+      const n = front ? N : v.mul(N, -1);
+      const col = !sunUp ? [78, 90, 110] : front ? mixc([112, 154, 200], [196, 220, 238], clamp(v.dot(N, Sv), 0, 1)) : [84, 94, 108];
+      items.push({ k: 'poly', pts: mirrorQuad(P, N), n, col, part: 'field', mirror: true, lit: false, stroke: 'rgba(40,60,80,.35)' });
+      // pied
+      if (i % 4 === 0) items.push({ k: 'line', pts: [[P[0], of[1], P[2]], P], col: 'rgba(90,96,104,.7)', w: 1, part: null });
+    }
+    S._mirrors = mir;
+
+    // faisceaux : quelques héliostats montrent le trajet soleil → miroir → récepteur
+    if (sunUp && S.dni > 20) {
+      const al = clamp(S.dni / 900, 0.15, 0.5);
+      for (let i = 0; i < mir.length; i += 26) {
+        const P = mir[i].P;
+        beams.push({ k: 'line', pts: [P, v.add(P, v.mul(Sv, 16))], col: 'rgba(224,150,0,' + (al * 0.8) + ')', w: 1.2, beam: true });
+        beams.push({ k: 'line', pts: [P, R], col: 'rgba(214,80,10,' + al + ')', w: 1.3, beam: true });
+      }
+    }
+
+    // plateforme centrale et allées : dessinées sous le reste
+    const under = [];
+    for (const la of [-0.45, 1.05]) {
+      const c = Math.cos(la), sn = Math.sin(la);
+      under.push({ k: 'line', pts: [[-64 * c, 0.1, -64 * sn], [64 * c, 0.1, 64 * sn]], col: 'rgb(182,150,114)', w: 2.2 });
+    }
+    { const nS = 40, rim = [];
+      for (let i = 0; i < nS; i++) {
+        const a0 = i * 2 * Math.PI / nS, a1 = (i + 1) * 2 * Math.PI / nS, am = (a0 + a1) / 2;
+        under.push({ k: 'poly', pts: [[ot[0] + Math.cos(a0) * PAD_R, 0, ot[2] + Math.sin(a0) * PAD_R], [ot[0] + Math.cos(a1) * PAD_R, 0, ot[2] + Math.sin(a1) * PAD_R], [ot[0] + Math.cos(a1) * PAD_R, 0.5, ot[2] + Math.sin(a1) * PAD_R], [ot[0] + Math.cos(a0) * PAD_R, 0.5, ot[2] + Math.sin(a0) * PAD_R]], n: [Math.cos(am), 0, Math.sin(am)], col: [190, 190, 186], part: null });
+        rim.push([ot[0] + Math.cos(a0) * PAD_R, 0.5, ot[2] + Math.sin(a0) * PAD_R]);
+      }
+      under.push({ k: 'poly', pts: rim, n: [0, 1, 0], col: [222, 222, 218], part: null, lit: true }); }
+
+    // tour : fût blanc effilé
+    frustum(items, 'tower', ot[0], ot[2], 0, TH, 2.1, 1.55, 24, [238, 238, 234], [244, 244, 240], [0, 0, 0]);
+    for (let k = 1; k <= 5; k++) {
+      const y = k * 9, r = lerp(2.1, 1.55, y / TH) + 0.04, ring = [];
+      for (let i = 0; i <= 16; i++) { const a = i * Math.PI / 8; ring.push([ot[0] + Math.cos(a) * r, y, ot[2] + Math.sin(a) * r]); }
+      path(items, ring, 'rgba(120,124,128,.75)', 1, false, { part: 'tower', noPipe: true });
+    }
+
+    // récepteur : collerette + cylindre + chapeau
+    const hot = [lerp(205, 238, solar), lerp(200, 108, solar), lerp(196, 40, solar)];
+    frustum(items, 'receiver', orr[0], orr[2], REC_Y0 + orr[1], REC_Y0 + 1.2 + orr[1], 2.9, 2.9, 24, [196, 198, 198], [214, 214, 212], [0, 0, 0]);
+    frustum(items, 'receiver', orr[0], orr[2], REC_Y0 + 1.2 + orr[1], REC_Y0 + 7.2 + orr[1], 2.4, 2.4, 20, hot, null, [0, 0, 0]);
+    frustum(items, 'receiver', orr[0], orr[2], REC_Y0 + 7.2 + orr[1], REC_Y0 + 8 + orr[1], 2.6, 2.4, 20, [236, 236, 232], [246, 246, 244], [0, 0, 0]);
+
+    // réservoirs à dôme + jauges de niveau
+    for (const id of ['coldTank', 'hotTank']) {
+      const o = origin(id, e), isHot = id === 'hotTank';
+      const col = isHot ? [234, 214, 204] : [208, 226, 232], roof = mixc(col, [255, 255, 255], 0.35);
+      frustum(items, id, 0, 0, 0, 5, 3.8, 3.8, 24, col, null, o);
+      frustum(items, id, 0, 0, 5, 5.8, 3.8, 3.2, 24, roof, null, o);
+      frustum(items, id, 0, 0, 5.8, 6.6, 3.2, 2.0, 24, roof, null, o);
+      frustum(items, id, 0, 0, 6.6, 7.2, 2.0, 0, 24, roof, null, o);
+      const lvl = clamp(isHot ? S.socFrac : 1 - S.socFrac, 0, 1);
+      box(items, id, 4.7, 0, 0.9, 0.9, 0, 5, [200, 200, 196], o);
+      if (lvl > 0.005) box(items, id, 4.7, 0.1, 0.7, 0.7, 0, 4.8 * lvl, isHot ? [214, 90, 30] : [34, 130, 150], o);
+    }
+    // générateur de vapeur : bâtiment + deux ballons
+    { const o = origin('steam', e);
+      box(items, 'steam', 0, 0, 6, 5, 0, 4.5, [224, 226, 226], o);
+      frustum(items, 'steam', -1.4, 0, 4.5, 8.5, 0.95, 0.95, 14, [204, 196, 190], [140, 144, 148], o);
+      frustum(items, 'steam', 1.4, 0, 4.5, 7.6, 0.95, 0.95, 14, [204, 196, 190], [140, 144, 148], o); }
+    // hall de turbine
+    { const o = origin('turbine', e);
+      box(items, 'turbine', 0, 0, 7.2, 4, 0, 3, [214, 220, 224], o);
+      box(items, 'turbine', 0, 0, 6, 1.8, 3, 1.8, [190, 200, 208], o); }
+    // alternateur
+    { const o = origin('generator', e);
+      box(items, 'generator', 0, 0, 4, 3.4, 0, 2.8, [206, 216, 222], o);
+      frustum(items, 'generator', 0, 0, 2.8, 3.6, 1.2, 1.2, 14, [186, 198, 206], [226, 232, 236], o); }
+    // poste électrique
+    { const o = origin('grid', e);
+      box(items, 'grid', 0, 0, 4, 3, 0, 2, [226, 226, 224], o);
+      for (const dx of [-1.4, 0, 1.4]) path(items, [[o[0] + dx, o[1] + 2, o[2]], [o[0] + dx, o[1] + 6, o[2]]], '#6a7078', 1.6, false, { part: 'grid', noPipe: true });
+      path(items, [[o[0] - 1.9, o[1] + 5.6, o[2]], [o[0] + 1.9, o[1] + 5.6, o[2]]], '#6a7078', 1.6, false, { part: 'grid', noPipe: true }); }
+    // condenseur à air : bloc carré portant 16 ventilateurs
+    { const o = origin('condenser', e);
+      box(items, 'condenser', 0, 0, 9.6, 9.6, 0, 3.2, [200, 206, 210], o);
+      for (let ix = 0; ix < 4; ix++) for (let iz = 0; iz < 4; iz++) {
+        const cx = (ix - 1.5) * 2.3, cz = (iz - 1.5) * 2.3;
+        frustum(items, 'condenser', cx, cz, 3.2, 3.4, 1.0, 1.0, 10, [64, 70, 76], [88, 94, 100], o);
+        const a0 = (S.phase || 0) * (S.fanOn ? 7 : 0) + ix + iz * 0.7;
+        for (let k = 0; k < 2; k++) {
+          const a = a0 + k * Math.PI / 2;
+          path(items, [[o[0] + cx + Math.cos(a) * 0.9, o[1] + 3.5, o[2] + cz + Math.sin(a) * 0.9], [o[0] + cx - Math.cos(a) * 0.9, o[1] + 3.5, o[2] + cz - Math.sin(a) * 0.9]], '#cfd5da', 1.4, false, { part: 'condenser', noPipe: true });
+        }
+      } }
+
+    // tuyauteries
+    const c = origin('coldTank', e), h = origin('hotTank', e), s = origin('steam', e), tu = origin('turbine', e), ge = origin('generator', e), gr = origin('grid', e), cd = origin('condenser', e);
+    const flowR = S.recvFlow > 0.02, flowB = S.blockFlow > 0.02;
+    const cold = '#1f7a8c', hotc = '#c2410c', idle = 'rgba(110,116,124,.7)';
+    const rb = orr[1] + REC_Y0, rt = rb + 7.2;
+    path(items, [[c[0], c[1] + 1.6, c[2]], [-2.9, 1.2, c[2]], [-2.9, 1.2, 0], [-2.9, rb + 1.5, 0], [orr[0] - 2.9, rb + 1.5, orr[2]]], flowR ? cold : idle, 2.4, flowR ? 'cold' : 'idle');
+    path(items, [[orr[0] + 2.9, rt - 1, orr[2]], [2.9, rt - 1, 0], [2.9, 1.8, 0], [2.9, 1.8, h[2]], [h[0], h[1] + 1.8, h[2]]], flowR ? hotc : idle, 2.4, flowR ? 'hot' : 'idle');
+    path(items, [[h[0] + 3.8, h[1] + 2.4, h[2]], [s[0] - 3, s[1] + 2.4, s[2]]], flowB ? hotc : idle, 2.4, flowB ? 'hot' : 'idle');
+    path(items, [[s[0] - 1, s[1] + 0.8, s[2] + 2.5], [c[0] + 3.8, c[1] + 0.8, c[2] + 2]], flowB ? cold : idle, 2.4, flowB ? 'cold' : 'idle');
+    path(items, [[s[0] + 3, s[1] + 3, s[2]], [tu[0] - 3.6, tu[1] + 2, tu[2]]], flowB ? '#7a8590' : idle, 2, flowB ? 'steam' : 'idle');
+    path(items, [[tu[0], tu[1] + 1.5, tu[2] + 2], [ge[0], ge[1] + 1.5, ge[2] - 1.7]], flowB ? '#7a8590' : idle, 2, flowB ? 'steam' : 'idle');
+    path(items, [[ge[0] - 2, ge[1] + 1.2, ge[2]], [gr[0] + 2, gr[1] + 1.2, gr[2]]], flowB ? '#c28a00' : idle, 2, flowB ? 'elec' : 'idle');
+    path(items, [[tu[0] - 3.6, tu[1] + 4, tu[2]], [cd[0] + 4.8, cd[1] + 2.5, cd[2]]], flowB ? '#7a8590' : idle, 2, flowB ? 'steam' : 'idle');
+    // guides d'éclatement
+    if (e > 0.02) for (const id of PART_IDS) {
+      const o0 = origin(id, 0), o1 = origin(id, e);
+      if (v.len(v.sub(o1, o0)) > 0.5) path(items, [partCenter(id, 0), partCenter(id, e)], 'rgba(90,96,104,.45)', 1, 'guide', { part: null, dashStatic: true });
+    }
+    return { items, beams, under, ground, Sv, sunUp, R };
+  }
+
+  /* ---------- rendu ---------- */
+  const PAL = {
+    skyDay: [230, 238, 242], skyNight: [41, 49, 61], groundDay: [212, 176, 134], groundNight: [92, 82, 70],
+  };
+  function css(c, a) { return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')'; }
+
+  function render(ctx, W, H, S) {
+    const cam = makeCam(S, W, H);
+    S.C = cam.C;
+    const scene = build(S);
+    const dayK = clamp((scene.Sv[1] + 0.02) * 5, 0, 1);
+    const L = scene.sunUp ? scene.Sv : v.norm([0.3, 0.8, 0.5]);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = css(mixc(PAL.skyNight, PAL.skyDay, dayK));
+    ctx.fillRect(0, 0, W, H);
+
+    // soleil : projeté dans la direction réelle
+    if (scene.sunUp) {
+      const p = cam.proj(v.add(cam.center, v.mul(scene.Sv, cam.Rh * 1.6)));
+      const sx = clamp(p[0], 26, W - 26), sy = clamp(p[1], 26, H - 26);
+      ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.fillStyle = '#e8a400'; ctx.fill();
+      ctx.strokeStyle = 'rgba(160,100,0,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // sol : dalle (dessus + 2 faces visibles)
+    const g = scene.ground, gc = mixc(PAL.groundNight, PAL.groundDay, dayK), gy = -3;
+    const corners = [[g.x0, 0, g.z0], [g.x1, 0, g.z0], [g.x1, 0, g.z1], [g.x0, 0, g.z1]];
+    const drawFace = (pts, col) => { const q = pts.map(cam.proj); ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath(); ctx.fillStyle = css(col); ctx.fill(); ctx.strokeStyle = 'rgba(80,66,44,.5)'; ctx.lineWidth = 1; ctx.stroke(); };
+    const sides = [[[0, 0, -1], [[g.x0, 0, g.z0], [g.x1, 0, g.z0], [g.x1, gy, g.z0], [g.x0, gy, g.z0]]], [[0, 0, 1], [[g.x0, 0, g.z1], [g.x1, 0, g.z1], [g.x1, gy, g.z1], [g.x0, gy, g.z1]]],
+      [[1, 0, 0], [[g.x1, 0, g.z0], [g.x1, 0, g.z1], [g.x1, gy, g.z1], [g.x1, gy, g.z0]]], [[-1, 0, 0], [[g.x0, 0, g.z0], [g.x0, 0, g.z1], [g.x0, gy, g.z1], [g.x0, gy, g.z0]]]];
+    for (const [n, pts] of sides) if (v.dot(n, cam.C) > 0) drawFace(pts, mixc(gc, [60, 48, 30], 0.35));
+    drawFace(corners, gc);
+    ctx.lineCap = 'round';
+    for (const it of scene.under) {
+      const q = it.pts.map(cam.proj);
+      if (it.k === 'line') { ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[1][0], q[1][1]); ctx.strokeStyle = it.col; ctx.lineWidth = it.w * Math.max(1, cam.scale / 3); ctx.stroke(); continue; }
+      if (v.dot(it.n, cam.C) <= 0) continue;
+      const sh = lerp(0.52, 0.6 + 0.48 * Math.max(0, v.dot(it.n, L)), dayK), col = it.lit ? it.col.map(x => x * (0.7 + 0.3 * dayK)) : it.col.map(x => x * sh);
+      ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath();
+      ctx.fillStyle = css(col); ctx.fill(); ctx.strokeStyle = 'rgba(80,80,76,.4)'; ctx.lineWidth = 0.8; ctx.stroke();
+    }
+
+    // tri : loin → près
+    const list = [];
+    for (const it of scene.items) {
+      if (it.k === 'poly') {
+        if (v.dot(it.n, cam.C) <= 0) continue;
+        const q = it.pts.map(cam.proj);
+        let d = 0; for (const p of q) d += p[2]; d /= q.length;
+        list.push({ it, q, d });
+      } else {
+        const q = it.pts.map(cam.proj);
+        list.push({ it, q, d: (q[0][2] + q[1][2]) / 2 + (it.bias || 0) });
+      }
+    }
+    list.sort((a, b) => a.d - b.d);
+
+    const hits = [], dash = (S.phase || 0) * 30;
+    for (const o of list) {
+      const it = o.it, q = o.q;
+      if (it.k === 'poly') {
+        let col = it.col;
+        if (it.lit !== false) {
+          const sh = lerp(0.52, 0.6 + 0.48 * Math.max(0, v.dot(it.n, L)), dayK);
+          col = [col[0] * sh, col[1] * sh, col[2] * sh];
+        }
+        if (it.part && (S.selected === it.part)) col = mixc(col, ACCENT, 0.5);
+        else if (it.part && S.hover === it.part) col = mixc(col, ACCENT, 0.22);
+        ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]);
+        for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = css(col); ctx.fill();
+        ctx.strokeStyle = it.stroke || 'rgba(40,46,54,.35)'; ctx.lineWidth = 0.8; ctx.stroke();
+        if (it.part) hits.push({ part: it.part, q });
+      } else {
+        const hl = it.part && (S.selected === it.part);
+        ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[1][0], q[1][1]);
+        ctx.strokeStyle = hl ? css(ACCENT) : it.col; ctx.lineWidth = (it.w || 1) * (it.pipe && it.pipe !== 'idle' && it.pipe !== 'guide' ? Math.max(1, cam.scale / 4.2) : 1);
+        if (it.pipe === 'guide' || it.dashStatic) ctx.setLineDash([4, 4]);
+        else if (it.pipe && it.pipe !== 'idle') { ctx.setLineDash([7, 6]); ctx.lineDashOffset = -dash; }
+        ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      }
+    }
+    // faisceaux
+    for (const b of scene.beams) {
+      const q = b.pts.map(cam.proj);
+      ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[1][0], q[1][1]);
+      ctx.strokeStyle = b.col; ctx.lineWidth = b.w; ctx.stroke();
+    }
+
+    // étiquettes
+    const labels = [];
+    const showAll = S.labels || (S.e || 0) > 0.5;
+    const want = PART_IDS.filter(id => showAll || id === S.selected || id === S.hover);
+    const boxes = [];
+    ctx.font = '600 13px system-ui, "Segoe UI", Arial, sans-serif';
+    ctx.textBaseline = 'middle';
+    const anch = want.map(id => ({ id, p: cam.proj(partAnchor(id, S.e || 0)) })).sort((a, b) => a.p[1] - b.p[1]);
+    for (const a of anch) {
+      const text = (S.names && S.names[a.id]) || a.id, tw = ctx.measureText(text).width + 14;
+      let x = clamp(a.p[0] - tw / 2, 4, W - tw - 4), y = clamp(a.p[1] - 22, 4, H - 28);
+      for (let tries = 0; tries < 12; tries++) {
+        const hit = boxes.find(b => x < b.x + b.w + 2 && x + tw + 2 > b.x && y < b.y + 22 && y + 22 + 2 > b.y);
+        if (!hit) break; y = hit.y + 24; if (y > H - 28) { y = clamp(a.p[1] - 22, 4, H - 28); x += tw + 4; }
+      }
+      boxes.push({ x, y, w: tw });
+      const sel = a.id === S.selected;
+      ctx.fillStyle = sel ? css(ACCENT) : 'rgba(255,253,248,.94)';
+      ctx.strokeStyle = sel ? css(ACCENT) : 'rgba(90,80,60,.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, tw, 22, 5) : ctx.rect(x, y, tw, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = sel ? '#fff' : '#1f2328'; ctx.fillText(text, x + 7, y + 11.5);
+      labels.push({ id: a.id, x, y, w: tw, h: 22 });
+    }
+    return { hits, labels, cam, scene };
+  }
+
+  function pointInPoly(q, x, y) {
+    let inside = false;
+    for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+      const xi = q[i][0], yi = q[i][1], xj = q[j][0], yj = q[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  /** Clic : face visible la plus proche ; sinon, face la plus proche à moins de `tol` px. */
+  function hitTest(hits, labels, x, y, tol) {
+    tol = tol === undefined ? 16 : tol;
+    for (const l of labels || []) if (x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h) return l.id;
+    for (let i = hits.length - 1; i >= 0; i--) if (pointInPoly(hits[i].q, x, y)) return hits[i].part;
+    let best = null, bd = tol;
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const q = hits[i].q;
+      for (let k = 0; k < q.length; k++) {
+        const a = q[k], b = q[(k + 1) % q.length];
+        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+        const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l2, 0, 1);
+        const d = Math.hypot(x - (a[0] + t * dx), y - (a[1] + t * dy));
+        if (d < bd) { bd = d; best = hits[i].part; }
+      }
+    }
+    return best;
+  }
+
+  return { TH, PART_IDS, LAYOUT, EXPL, MIRROR_COUNT: MIRROR_POS.length, FOCUS_ZOOM, PAD_R, v, origin, bounds, partCenter, partAnchor, makeCam, heliostatNormal, mirrorQuad, build, render, hitTest, pointInPoly };
+});
+
+</script>
+<script>
+/* NOOR III — textes FR / EN (UMD). Mêmes clés dans les deux langues (testé). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.NoorI18n = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const fr = {
+    meta: { title: 'NOOR III — Reconstruction virtuelle', lang: 'fr' },
+    head: {
+      kicker: 'Projet TKS · énergie propre', about: 'À propos de ce projet',
+      title: 'NOOR III, reconstruction virtuelle',
+      sub: 'Centrale solaire thermodynamique à tour de 150 MW, Ouarzazate (Maroc). Des milliers de miroirs orientables concentrent la lumière sur un récepteur au sommet d’une tour ; des sels fondus stockent la chaleur et permettent de produire de l’électricité après le coucher du soleil.',
+      status: 'Prototype pédagogique. Modèle simplifié, géométrie schématique non à l’échelle : ce n’est pas un jumeau numérique de la centrale.',
+      langBtn: 'English', langAria: 'Passer le site en anglais', skip: 'Aller aux composants',
+    },
+    stage: {
+      title: 'Maquette interactive',
+      aria: 'Maquette 3D de la centrale NOOR III. Glisser ou utiliser les flèches pour tourner, plus et moins pour zoomer. La liste des composants plus bas permet de tout sélectionner au clavier.',
+      hint: 'Glisser : tourner · Boutons + et − ou pincer : zoom · Toucher un équipement : sa fiche',
+      explode: 'Décomposer', recompose: 'Recomposer', labels: 'Noms', resetView: 'Vue d’ensemble', zoomIn: 'Zoom avant', zoomOut: 'Zoom arrière',
+      selNone: 'Aucun équipement sélectionné', selPrefix: 'Sélection', openSheet: 'Voir la fiche',
+      mirrorsNote: '{n} miroirs dessinés pour environ 7 400 réels. Les distances et les hauteurs ne sont pas à l’échelle.',
+      explodedNote: 'Vue décomposée : les sous-systèmes sont écartés, les traits pointillés indiquent leur position d’origine.',
+      hour: 'Heure du jour', play: 'Lire la journée', pause: 'Pause',
+    },
+    parts: {
+      title: 'Les composants',
+      lead: 'Chaque case correspond à une partie de la maquette. Choisir une case sélectionne l’équipement dans la scène et ouvre sa fiche.',
+    },
+    sheet: {
+      empty: 'Choisis un équipement dans la maquette ou dans la liste pour lire son rôle, son fonctionnement et son état dans la simulation en cours.',
+      role: 'À quoi il sert', how: 'Comment il fonctionne', live: 'État dans la simulation', ref: 'Repères publiés', links: 'Relié à',
+      assumptions: 'Hypothèses du modèle pour cet équipement', prev: 'Équipement précédent', next: 'Équipement suivant', tour: 'Suivre le chemin de l’énergie',
+      group: 'Famille',
+    },
+    live: {
+      dni: 'Rayonnement direct (DNI)', sunElev: 'Hauteur du soleil', etaOpt: 'Rendement du champ et du récepteur', solar: 'Chaleur captée', spill: 'Chaleur perdue (stockage plein)',
+      mirrors: 'Miroirs en poursuite', stow: 'Position de repli (nuit)', tracking: 'Suivi du soleil',
+      recvIn: 'Puissance reçue par les sels', saltIn: 'Sels à l’entrée', saltOut: 'Sels à la sortie',
+      level: 'Niveau de sels', temp: 'Température indicative', inout: 'Flux', charging: 'Charge', discharging: 'Décharge', idle: 'Au repos',
+      soc: 'Énergie stockée', toBlock: 'Chaleur envoyée au bloc', fromStore: 'dont issue du stockage',
+      steamHeat: 'Chaleur transmise à la vapeur', elec: 'Puissance électrique brute', rejected: 'Chaleur évacuée au condenseur',
+      fan: 'Ventilateurs', fanOn: 'En marche', fanOff: 'À l’arrêt', dayEnergy: 'Énergie injectée aujourd’hui', mode: 'Mode',
+      stopped: 'À l’arrêt', height: 'Hauteur',
+    },
+    sim: {
+      title: 'Simuler une journée',
+      lead: 'Le simulateur calcule 24 heures par pas de 15 minutes. Déplace l’heure : la maquette, la fiche et les courbes suivent.',
+      season: 'Saison', winter: 'Hiver (solstice de décembre)', equinox: 'Équinoxe', summer: 'Été (solstice de juin)',
+      clarity: 'Clarté du ciel', clarityHelp: '100 % : ciel très clair',
+      cloud: 'Passage nuageux de 12 h à 14 h', frac: 'Consigne de la turbine', fracHelp: 'Part de la puissance maximale demandée',
+      soc0: 'Stockage au lever du jour', soc0Help: 'Part de la capacité déjà chargée',
+      reset: 'Valeurs par défaut',
+      kElec: 'Électricité produite', kNight: 'Production après le coucher du soleil', kSpill: 'Chaleur perdue (stockage plein)', kSoc: 'Stockage au plus bas / au plus haut',
+      closure: 'Contrôle : énergie captée + stock initial = turbine + perte + stock final (écart {r} MWh)',
+      now: 'À {h}', unitsNote: 'MWth : mégawatts thermiques (chaleur). MW : mégawatts électriques bruts.',
+      chartHeat: 'Chaleur, en MWth', chartSoc: 'Énergie stockée, en % de la capacité', sCaptured: 'Chaleur captée par le champ', sToBlock: 'Chaleur envoyée au bloc turbine',
+      sSpill: 'Perdue (stockage plein)', night: 'Nuit',
+      chartAlt: 'Courbes de la journée : chaleur captée, chaleur envoyée à la turbine, énergie stockée. Pic de chaleur captée {peak} MWth à {hpeak}. Stockage entre {smin} % et {smax} %. Production électrique après le coucher du soleil : {night} h.',
+    },
+    mode: {
+      off: 'Arrêt', charge_only: 'Soleil vers le stockage, turbine à l’arrêt', direct: 'Soleil direct', charge: 'Soleil et charge du stockage',
+      discharge: 'Stockage seul', mixed: 'Soleil et stockage', spill: 'Stockage plein : chaleur perdue',
+    },
+    msg: {
+      off: 'Pas assez de chaleur pour faire tourner la turbine : elle est à l’arrêt.',
+      charge_only: 'Le soleil ne suffit pas à atteindre la charge minimale de la turbine : la chaleur est mise en réserve.',
+      direct: 'Le soleil couvre tout juste la consigne de la turbine.',
+      charge: 'Le soleil dépasse la consigne : le surplus charge les cuves de sels chauds.',
+      discharge: 'La nuit ou sous un ciel couvert, la turbine tourne grâce aux sels chauds du stockage.',
+      mixed: 'Le soleil ne suffit pas : le stockage complète la chaleur envoyée à la turbine.',
+      spill: 'Le stockage est plein : une partie de la chaleur ne peut ni être utilisée ni stockée, les miroirs se défocalisent.',
+    },
+    chain: {
+      title: 'Le chemin de l’énergie',
+      lead: 'De la lumière à l’électricité, dans l’ordre. Chaque étape ouvre la fiche de l’équipement correspondant.',
+      steps: [
+        { id: 'field', t: 'Les miroirs', d: 'Ils reflètent le rayonnement direct vers la tour.' },
+        { id: 'receiver', t: 'Le récepteur', d: 'Le rayonnement concentré chauffe les sels.' },
+        { id: 'hotTank', t: 'Le stockage chaud', d: 'La chaleur est mise en réserve dans les sels.' },
+        { id: 'steam', t: 'Le générateur de vapeur', d: 'Les sels chauds font bouillir de l’eau.' },
+        { id: 'turbine', t: 'La turbine', d: 'La vapeur détendue fait tourner l’arbre.' },
+        { id: 'generator', t: 'L’alternateur', d: 'La rotation devient de l’électricité.' },
+        { id: 'grid', t: 'Le réseau', d: 'L’électricité est élevée en tension et injectée.' },
+        { id: 'condenser', t: 'Le condenseur à air', d: 'La vapeur est refroidie à l’air et revient en eau.' },
+      ],
+    },
+    refs: {
+      title: 'Repères publiés et hypothèses',
+      lead: 'Les chiffres de gauche viennent de sources publiques. Ceux de droite sont des hypothèses du modèle : ils sont illustratifs et ne décrivent pas les performances mesurées de la centrale.',
+      published: 'Repères publiés', assumed: 'Hypothèses du modèle (illustratif)',
+      rows: [
+        { k: 'Puissance brute', v: '150 MW', s: 'SolarPACES / NREL' },
+        { k: 'Héliostats', v: '≈ 7 400', s: 'SolarPACES / NREL' },
+        { k: 'Surface réfléchissante', v: '≈ 1,3 million de m²', s: 'SolarPACES / NREL, Sener' },
+        { k: 'Hauteur de la tour', v: '247 à 250 m selon la source', s: 'SolarPACES (247 m), Sener (250 m)' },
+        { k: 'Puissance du récepteur', v: '≈ 660 MWt', s: 'Sener' },
+        { k: 'Stockage', v: '7 à 7,5 h selon la source', s: 'SolarPACES (7 h), Sener (7,5 h)' },
+        { k: 'Température des sels', v: '≈ 300 °C à plus de 550 °C', s: 'SolarPACES / NREL' },
+        { k: 'Refroidissement', v: 'à sec : plus de 80 % d’eau économisée', s: 'SolarPACES / NREL' },
+      ],
+      assumptions: [
+        { k: 'Rendement du champ et du récepteur', v: '55 % à 60° de hauteur du soleil, variable avec l’angle' },
+        { k: 'Puissance thermique du bloc turbine', v: '400 MWth' },
+        { k: 'Rendement de conversion', v: '37,5 % (400 × 0,375 = 150 MW)' },
+        { k: 'Capacité de stockage', v: '3 000 MWh thermiques (7,5 h × 400 MWth)' },
+        { k: 'Charge minimale de la turbine', v: '20 % de la puissance thermique' },
+        { k: 'Perte thermique du stockage', v: '0,04 % du contenu par heure' },
+        { k: 'Rayonnement', v: 'ciel clair de type Meinel, latitude 31° N, trois saisons' },
+        { k: 'Passage nuageux', v: '12 h à 14 h, rayonnement réduit à 15 %' },
+      ],
+      limits: 'Le simulateur ne reproduit ni le contrôle industriel, ni le démarrage et l’arrêt de la turbine, ni la météo réelle de Ouarzazate. Les valeurs publiées ont été relevées lors de l’audit du projet ; là où deux sources divergent, la plage est indiquée.',
+      sources: 'Sources',
+    },
+    foot: 'NOOR III Virtual Build 3. Page autonome, sans connexion à un serveur. Projet pédagogique.',
+    p: {
+      field: {
+        name: 'Champ d’héliostats', group: 'Collecte solaire',
+        role: 'Concentrer le rayonnement solaire direct sur un point unique au sommet de la tour.',
+        desc: 'Des milliers de miroirs orientables, les héliostats, sont répartis en cercles autour de la tour. Chacun pivote sur deux axes pour suivre le soleil et renvoyer sa lumière vers le récepteur.',
+        how: ['Un moteur règle l’orientation de chaque miroir plusieurs fois par minute.', 'La normale du miroir est placée à mi-chemin entre la direction du soleil et celle du récepteur : c’est la loi de la réflexion.', 'La chaleur captée dépend du rayonnement direct, de la surface de miroirs et des pertes optiques (cosinus, ombrage, blocage, réflectivité).'],
+        links: ['receiver', 'tower'],
+        refs: [{ label: 'Nombre d’héliostats', value: '≈ 7 400', src: 'SolarPACES / NREL' }, { label: 'Surface réfléchissante', value: '≈ 1,3 million de m²', src: 'SolarPACES / NREL, Sener' }],
+        assume: 'Rendement du champ et du récepteur de 55 % à 60° de hauteur du soleil, ajusté par un facteur d’angle. Illustratif.',
+      },
+      tower: {
+        name: 'Tour solaire', group: 'Structure',
+        role: 'Porter le récepteur assez haut pour que tous les miroirs puissent le viser.',
+        desc: 'La tour est une structure en béton qui élève le récepteur au-dessus du champ. Plus elle est haute, moins les miroirs se gênent et plus l’angle de visée reste favorable.',
+        how: ['Elle supporte le récepteur, les tuyauteries de sels et les équipements d’accès.', 'Les sels froids montent par une conduite et les sels chauds redescendent par une autre.', 'Sa hauteur fixe la géométrie du champ : c’est le point de visée commun.'],
+        links: ['receiver', 'field', 'coldTank', 'hotTank'],
+        refs: [{ label: 'Hauteur', value: '247 à 250 m selon la source', src: 'SolarPACES (247 m), Sener (250 m)' }],
+        assume: 'La tour de la maquette n’est pas à l’échelle du champ.',
+      },
+      receiver: {
+        name: 'Récepteur central', group: 'Conversion thermique',
+        role: 'Transférer l’énergie de la lumière concentrée aux sels fondus.',
+        desc: 'Installé au sommet de la tour, le récepteur est un ensemble de tubes dans lesquels circulent les sels. La lumière renvoyée par les miroirs chauffe les tubes, qui chauffent les sels.',
+        how: ['Les sels froids sont pompés jusqu’en haut de la tour.', 'Ils traversent les tubes éclairés par les miroirs et montent à plus de 550 °C.', 'Ils redescendent ensuite vers le réservoir chaud.'],
+        links: ['field', 'coldTank', 'hotTank', 'tower'],
+        refs: [{ label: 'Puissance thermique', value: '≈ 660 MWt', src: 'Sener' }, { label: 'Température de sortie des sels', value: 'plus de 550 °C', src: 'SolarPACES / NREL' }],
+        assume: 'La chaleur reçue par les sels est celle que calcule le modèle du champ ; les pertes du récepteur sont incluses dans le rendement global.',
+      },
+      coldTank: {
+        name: 'Réservoir de sels froids', group: 'Stockage thermique',
+        role: 'Conserver les sels à basse température et alimenter le récepteur.',
+        desc: 'Le réservoir froid contient les sels fondus à environ 300 °C. Les sels y reviennent après avoir cédé leur chaleur à l’eau du bloc de puissance.',
+        how: ['Une pompe envoie les sels vers le récepteur quand le soleil brille.', 'Le niveau baisse à mesure que le stockage chaud se remplit.', 'Il se remplit quand on décharge le stockage vers la turbine.'],
+        links: ['receiver', 'hotTank', 'steam'],
+        refs: [{ label: 'Température', value: '≈ 300 °C', src: 'SolarPACES / NREL' }],
+        assume: 'Niveau affiché = 100 % moins l’énergie stockée, en proportion de la capacité.',
+      },
+      hotTank: {
+        name: 'Réservoir de sels chauds', group: 'Stockage thermique',
+        role: 'Mettre la chaleur en réserve pour produire de l’électricité quand le soleil faiblit ou disparaît.',
+        desc: 'Le réservoir chaud est isolé et conserve les sels à plus de 550 °C. C’est lui qui permet à la centrale de produire après le coucher du soleil.',
+        how: ['Il reçoit les sels chauds sortant du récepteur.', 'Il alimente le générateur de vapeur à la demande de la turbine.', 'Sa température baisse très lentement : on modélise une perte de 0,04 % par heure.'],
+        links: ['receiver', 'steam', 'coldTank'],
+        refs: [{ label: 'Durée de stockage', value: '7 à 7,5 h selon la source', src: 'SolarPACES (7 h), Sener (7,5 h)' }, { label: 'Température', value: 'plus de 550 °C', src: 'SolarPACES / NREL' }],
+        assume: 'Capacité de 3 000 MWh thermiques (7,5 h × 400 MWth) et perte de 0,04 % par heure. Illustratif.',
+      },
+      steam: {
+        name: 'Générateur de vapeur', group: 'Bloc de puissance',
+        role: 'Transformer la chaleur des sels en vapeur sous pression.',
+        desc: 'C’est un ensemble d’échangeurs thermiques. Les sels chauds y cèdent leur chaleur à un circuit d’eau, sans jamais la toucher, ce qui la chauffe puis la vaporise.',
+        how: ['Les sels chauds arrivent depuis le réservoir chaud.', 'L’eau est préchauffée, vaporisée puis surchauffée.', 'Les sels refroidis repartent vers le réservoir froid.'],
+        links: ['hotTank', 'turbine', 'coldTank'],
+        refs: [],
+        assume: 'Puissance thermique du bloc : 400 MWth à 100 %. La chaleur envoyée à la vapeur est celle demandée par la consigne, si elle est disponible. Illustratif.',
+      },
+      turbine: {
+        name: 'Turbine à vapeur', group: 'Bloc de puissance',
+        role: 'Convertir l’énergie de la vapeur en rotation.',
+        desc: 'La vapeur se détend dans les aubages de la turbine et fait tourner son rotor. Comme dans une centrale à charbon ou à gaz, mais avec de la chaleur solaire.',
+        how: ['La vapeur arrive du générateur de vapeur.', 'En se détendant, elle fait tourner les aubages et l’arbre.', 'À la sortie, elle part vers le condenseur.'],
+        links: ['steam', 'generator', 'condenser'],
+        refs: [{ label: 'Constructeur', value: 'Siemens (modèles SST-700 / SST-900 selon la source)', src: 'SolarPACES / NREL' }],
+        assume: 'Rendement de conversion de 37,5 % et charge minimale de 20 %. Le démarrage et l’arrêt ne sont pas modélisés. Illustratif.',
+      },
+      generator: {
+        name: 'Alternateur', group: 'Production électrique',
+        role: 'Transformer la rotation de la turbine en courant alternatif.',
+        desc: 'Le rotor de l’alternateur, entraîné par la turbine, tourne dans un champ magnétique et induit un courant dans les bobines du stator.',
+        how: ['La turbine entraîne l’arbre.', 'L’induction électromagnétique produit un courant alternatif.', 'Le courant part vers le transformateur du poste.'],
+        links: ['turbine', 'grid'],
+        refs: [{ label: 'Puissance brute', value: '150 MW', src: 'SolarPACES / NREL' }],
+        assume: 'Le rendement de l’alternateur est inclus dans le rendement de conversion de 37,5 %.',
+      },
+      grid: {
+        name: 'Poste et raccordement au réseau', group: 'Distribution électrique',
+        role: 'Élever la tension de l’électricité et l’injecter dans le réseau.',
+        desc: 'Le poste électrique contient les transformateurs, les protections et les compteurs. Il adapte la tension à celle de la ligne.',
+        how: ['Un transformateur élève la tension pour limiter les pertes en ligne.', 'Les protections isolent le poste en cas de défaut.', 'Les compteurs mesurent l’énergie injectée.'],
+        links: ['generator'],
+        refs: [],
+        assume: 'Pertes du poste et consommation interne de la centrale non modélisées : la puissance affichée est une puissance brute.',
+      },
+      condenser: {
+        name: 'Condenseur à air', group: 'Refroidissement',
+        role: 'Refroidir la vapeur sortant de la turbine sans consommer d’eau pour le refroidissement.',
+        desc: 'Des ventilateurs soufflent de l’air sur des panneaux en forme de toit où circule la vapeur. Elle se condense et revient sous forme d’eau vers le générateur de vapeur. En climat désertique, cela évite d’évaporer de grandes quantités d’eau.',
+        how: ['La vapeur d’échappement circule dans des tubes à ailettes.', 'Les ventilateurs forcent l’air à les traverser.', 'L’eau condensée repart vers le circuit de vapeur.'],
+        links: ['turbine', 'steam'],
+        refs: [{ label: 'Eau économisée', value: 'plus de 80 % avec le refroidissement à sec', src: 'SolarPACES / NREL' }],
+        assume: 'Le rendement d’un condenseur sec baisse quand il fait très chaud : cet effet est inclus dans le rendement de conversion constant, ce qui est une simplification.',
+      },
+    },
+  };
+
+  const en = {
+    meta: { title: 'NOOR III — Virtual Build', lang: 'en' },
+    head: {
+      kicker: 'TKS project · clean energy', about: 'About this project',
+      title: 'NOOR III, virtual build',
+      sub: 'A 150 MW concentrated solar power tower plant in Ouarzazate, Morocco. Thousands of steerable mirrors focus sunlight on a receiver at the top of a tower; molten salt stores the heat so the plant can generate electricity after sunset.',
+      status: 'Educational prototype. Simplified model, schematic geometry that is not to scale: this is not a digital twin of the plant.',
+      langBtn: 'Français', langAria: 'Switch the page to French', skip: 'Skip to the components',
+    },
+    stage: {
+      title: 'Interactive model',
+      aria: 'Interactive 3D model of the NOOR III plant. Drag or use the arrow keys to rotate, plus and minus to zoom. The component list below lets you select everything with the keyboard.',
+      hint: 'Drag: rotate · + and − buttons or pinch: zoom · Tap equipment: its sheet',
+      explode: 'Take apart', recompose: 'Put back together', labels: 'Names', resetView: 'Overview', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+      selNone: 'No equipment selected', selPrefix: 'Selected', openSheet: 'Open sheet',
+      mirrorsNote: '{n} mirrors drawn for roughly 7,400 real ones. Distances and heights are not to scale.',
+      explodedNote: 'Taken apart: subsystems are spread out, dashed lines show their original positions.',
+      hour: 'Time of day', play: 'Play the day', pause: 'Pause',
+    },
+    parts: {
+      title: 'The components',
+      lead: 'Each tile matches a part of the model. Choosing a tile selects the equipment in the scene and opens its sheet.',
+    },
+    sheet: {
+      empty: 'Pick equipment in the model or in the list to read what it is for, how it works and its state in the current simulation.',
+      role: 'What it is for', how: 'How it works', live: 'State in the simulation', ref: 'Published figures', links: 'Connected to',
+      assumptions: 'Model assumptions for this equipment', prev: 'Previous equipment', next: 'Next equipment', tour: 'Follow the energy path',
+      group: 'Group',
+    },
+    live: {
+      dni: 'Direct normal irradiance (DNI)', sunElev: 'Sun elevation', etaOpt: 'Field and receiver efficiency', solar: 'Heat collected', spill: 'Heat lost (storage full)',
+      mirrors: 'Mirrors tracking', stow: 'Stowed (night)', tracking: 'Sun tracking',
+      recvIn: 'Power received by the salt', saltIn: 'Salt at inlet', saltOut: 'Salt at outlet',
+      level: 'Salt level', temp: 'Indicative temperature', inout: 'Flow', charging: 'Charging', discharging: 'Discharging', idle: 'Idle',
+      soc: 'Stored energy', toBlock: 'Heat sent to the power block', fromStore: 'of which from storage',
+      steamHeat: 'Heat given to the steam', elec: 'Gross electric power', rejected: 'Heat rejected at the condenser',
+      fan: 'Fans', fanOn: 'Running', fanOff: 'Stopped', dayEnergy: 'Energy delivered today', mode: 'Mode',
+      stopped: 'Stopped', height: 'Height',
+    },
+    sim: {
+      title: 'Simulate a day',
+      lead: 'The simulator computes 24 hours in 15-minute steps. Move the time: the model, the sheet and the curves follow.',
+      season: 'Season', winter: 'Winter (December solstice)', equinox: 'Equinox', summer: 'Summer (June solstice)',
+      clarity: 'Sky clarity', clarityHelp: '100%: very clear sky',
+      cloud: 'Cloud passage from 12:00 to 14:00', frac: 'Turbine setpoint', fracHelp: 'Share of maximum power requested',
+      soc0: 'Storage at sunrise', soc0Help: 'Share of the capacity already charged',
+      reset: 'Default values',
+      kElec: 'Electricity produced', kNight: 'Generation after sunset', kSpill: 'Heat lost (storage full)', kSoc: 'Storage lowest / highest',
+      closure: 'Check: collected energy + initial stock = turbine + loss + final stock (gap {r} MWh)',
+      now: 'At {h}', unitsNote: 'MWth: thermal megawatts (heat). MW: gross electric megawatts.',
+      chartHeat: 'Heat, in MWth', chartSoc: 'Stored energy, % of capacity', sCaptured: 'Heat collected by the field', sToBlock: 'Heat sent to the turbine block',
+      sSpill: 'Lost (storage full)', night: 'Night',
+      chartAlt: 'Day curves: heat collected, heat sent to the turbine, stored energy. Peak collected heat {peak} MWth at {hpeak}. Storage between {smin}% and {smax}%. Generation after sunset: {night} h.',
+    },
+    mode: {
+      off: 'Off', charge_only: 'Sun to storage, turbine stopped', direct: 'Direct solar', charge: 'Solar and storage charging',
+      discharge: 'Storage only', mixed: 'Solar and storage', spill: 'Storage full: heat lost',
+    },
+    msg: {
+      off: 'There is not enough heat to run the turbine: it is stopped.',
+      charge_only: 'The sun cannot reach the turbine’s minimum load, so the heat is put into storage.',
+      direct: 'The sun just covers the turbine setpoint.',
+      charge: 'The sun exceeds the setpoint: the surplus charges the hot salt tank.',
+      discharge: 'At night or under cloud, the turbine runs on hot salt from storage.',
+      mixed: 'The sun is not enough: storage tops up the heat sent to the turbine.',
+      spill: 'Storage is full: some heat can be neither used nor stored, so the mirrors defocus.',
+    },
+    chain: {
+      title: 'The energy path',
+      lead: 'From light to electricity, in order. Each step opens the sheet of the matching equipment.',
+      steps: [
+        { id: 'field', t: 'The mirrors', d: 'They reflect direct sunlight toward the tower.' },
+        { id: 'receiver', t: 'The receiver', d: 'Concentrated light heats the salt.' },
+        { id: 'hotTank', t: 'The hot storage', d: 'Heat is kept in reserve in the salt.' },
+        { id: 'steam', t: 'The steam generator', d: 'Hot salt boils water.' },
+        { id: 'turbine', t: 'The turbine', d: 'Expanding steam spins the shaft.' },
+        { id: 'generator', t: 'The generator', d: 'The rotation becomes electricity.' },
+        { id: 'grid', t: 'The grid', d: 'Electricity is stepped up and fed in.' },
+        { id: 'condenser', t: 'The air-cooled condenser', d: 'Steam is cooled by air and turns back into water.' },
+      ],
+    },
+    refs: {
+      title: 'Published figures and assumptions',
+      lead: 'The figures on the left come from public sources. The ones on the right are model assumptions: they are illustrative and do not describe the plant’s measured performance.',
+      published: 'Published figures', assumed: 'Model assumptions (illustrative)',
+      rows: [
+        { k: 'Gross power', v: '150 MW', s: 'SolarPACES / NREL' },
+        { k: 'Heliostats', v: '≈ 7,400', s: 'SolarPACES / NREL' },
+        { k: 'Reflective area', v: '≈ 1.3 million m²', s: 'SolarPACES / NREL, Sener' },
+        { k: 'Tower height', v: '247 to 250 m depending on the source', s: 'SolarPACES (247 m), Sener (250 m)' },
+        { k: 'Receiver power', v: '≈ 660 MWt', s: 'Sener' },
+        { k: 'Storage', v: '7 to 7.5 h depending on the source', s: 'SolarPACES (7 h), Sener (7.5 h)' },
+        { k: 'Salt temperature', v: '≈ 300 °C to over 550 °C', s: 'SolarPACES / NREL' },
+        { k: 'Cooling', v: 'dry cooling: over 80% water saved', s: 'SolarPACES / NREL' },
+      ],
+      assumptions: [
+        { k: 'Field and receiver efficiency', v: '55% at 60° sun elevation, varying with angle' },
+        { k: 'Thermal power of the turbine block', v: '400 MWth' },
+        { k: 'Conversion efficiency', v: '37.5% (400 × 0.375 = 150 MW)' },
+        { k: 'Storage capacity', v: '3,000 MWh thermal (7.5 h × 400 MWth)' },
+        { k: 'Minimum turbine load', v: '20% of thermal power' },
+        { k: 'Storage heat loss', v: '0.04% of content per hour' },
+        { k: 'Irradiance', v: 'Meinel-type clear sky, latitude 31° N, three seasons' },
+        { k: 'Cloud passage', v: '12:00 to 14:00, irradiance cut to 15%' },
+      ],
+      limits: 'The simulator does not reproduce industrial control, turbine start-up and shutdown, or Ouarzazate’s real weather. Published values were collected during the project audit; where two sources differ, the range is shown.',
+      sources: 'Sources',
+    },
+    foot: 'NOOR III Virtual Build 3. Standalone page, no server connection. Educational project.',
+    p: {
+      field: {
+        name: 'Heliostat field', group: 'Solar collection',
+        role: 'Concentrate direct sunlight onto a single point at the top of the tower.',
+        desc: 'Thousands of steerable mirrors, the heliostats, are laid out in circles around the tower. Each one pivots on two axes to follow the sun and send its light to the receiver.',
+        how: ['A motor adjusts each mirror several times a minute.', 'The mirror normal sits halfway between the direction of the sun and the direction of the receiver: that is the law of reflection.', 'Heat collected depends on direct irradiance, mirror area and optical losses (cosine, shading, blocking, reflectivity).'],
+        links: ['receiver', 'tower'],
+        refs: [{ label: 'Number of heliostats', value: '≈ 7,400', src: 'SolarPACES / NREL' }, { label: 'Reflective area', value: '≈ 1.3 million m²', src: 'SolarPACES / NREL, Sener' }],
+        assume: 'Field and receiver efficiency of 55% at 60° sun elevation, scaled by an angle factor. Illustrative.',
+      },
+      tower: {
+        name: 'Solar tower', group: 'Structure',
+        role: 'Hold the receiver high enough for every mirror to aim at it.',
+        desc: 'The tower is a concrete structure that lifts the receiver above the field. The taller it is, the less the mirrors block each other and the better the aiming angle.',
+        how: ['It carries the receiver, the salt piping and access equipment.', 'Cold salt goes up one pipe and hot salt comes down another.', 'Its height sets the field geometry: it is the common aim point.'],
+        links: ['receiver', 'field', 'coldTank', 'hotTank'],
+        refs: [{ label: 'Height', value: '247 to 250 m depending on the source', src: 'SolarPACES (247 m), Sener (250 m)' }],
+        assume: 'The model’s tower is not to the same scale as the field.',
+      },
+      receiver: {
+        name: 'Central receiver', group: 'Heat conversion',
+        role: 'Pass the energy of concentrated light to the molten salt.',
+        desc: 'At the top of the tower, the receiver is a set of tubes carrying the salt. Light reflected by the mirrors heats the tubes, and the tubes heat the salt.',
+        how: ['Cold salt is pumped to the top of the tower.', 'It flows through the tubes lit by the mirrors and reaches over 550 °C.', 'It then goes down to the hot tank.'],
+        links: ['field', 'coldTank', 'hotTank', 'tower'],
+        refs: [{ label: 'Thermal power', value: '≈ 660 MWt', src: 'Sener' }, { label: 'Salt outlet temperature', value: 'over 550 °C', src: 'SolarPACES / NREL' }],
+        assume: 'Heat reaching the salt is what the field model computes; receiver losses are included in the overall efficiency.',
+      },
+      coldTank: {
+        name: 'Cold salt tank', group: 'Thermal storage',
+        role: 'Hold salt at low temperature and feed the receiver.',
+        desc: 'The cold tank holds molten salt at about 300 °C. Salt returns here after giving its heat to the water of the power block.',
+        how: ['A pump sends salt to the receiver while the sun shines.', 'Its level drops as the hot storage fills.', 'It fills back up when storage is discharged to the turbine.'],
+        links: ['receiver', 'hotTank', 'steam'],
+        refs: [{ label: 'Temperature', value: '≈ 300 °C', src: 'SolarPACES / NREL' }],
+        assume: 'Displayed level = 100% minus the stored energy, as a share of capacity.',
+      },
+      hotTank: {
+        name: 'Hot salt tank', group: 'Thermal storage',
+        role: 'Keep heat in reserve to generate electricity when the sun fades or is gone.',
+        desc: 'The hot tank is insulated and keeps salt above 550 °C. It is what lets the plant generate after sunset.',
+        how: ['It receives hot salt leaving the receiver.', 'It feeds the steam generator when the turbine needs it.', 'Its temperature drops very slowly: the model uses a 0.04% per hour loss.'],
+        links: ['receiver', 'steam', 'coldTank'],
+        refs: [{ label: 'Storage duration', value: '7 to 7.5 h depending on the source', src: 'SolarPACES (7 h), Sener (7.5 h)' }, { label: 'Temperature', value: 'over 550 °C', src: 'SolarPACES / NREL' }],
+        assume: 'Capacity of 3,000 MWh thermal (7.5 h × 400 MWth) and a 0.04% per hour loss. Illustrative.',
+      },
+      steam: {
+        name: 'Steam generator', group: 'Power block',
+        role: 'Turn the heat of the salt into pressurised steam.',
+        desc: 'It is a set of heat exchangers. Hot salt gives its heat to a water circuit, without ever touching it, which heats and then boils the water.',
+        how: ['Hot salt arrives from the hot tank.', 'The water is preheated, boiled and then superheated.', 'The cooled salt goes back to the cold tank.'],
+        links: ['hotTank', 'turbine', 'coldTank'],
+        refs: [],
+        assume: 'Thermal power of the block: 400 MWth at 100%. Heat sent to the steam is the setpoint, if available. Illustrative.',
+      },
+      turbine: {
+        name: 'Steam turbine', group: 'Power block',
+        role: 'Turn the energy of steam into rotation.',
+        desc: 'Steam expands through the turbine blades and spins its rotor. It works like a coal or gas plant, but with solar heat.',
+        how: ['Steam arrives from the steam generator.', 'As it expands, it spins the blades and the shaft.', 'At the outlet it goes to the condenser.'],
+        links: ['steam', 'generator', 'condenser'],
+        refs: [{ label: 'Manufacturer', value: 'Siemens (SST-700 / SST-900 models depending on the source)', src: 'SolarPACES / NREL' }],
+        assume: 'Conversion efficiency of 37.5% and a 20% minimum load. Start-up and shutdown are not modelled. Illustrative.',
+      },
+      generator: {
+        name: 'Generator', group: 'Electricity generation',
+        role: 'Turn the turbine’s rotation into alternating current.',
+        desc: 'The generator rotor, driven by the turbine, spins in a magnetic field and induces a current in the stator coils.',
+        how: ['The turbine drives the shaft.', 'Electromagnetic induction produces alternating current.', 'The current goes to the substation transformer.'],
+        links: ['turbine', 'grid'],
+        refs: [{ label: 'Gross power', value: '150 MW', src: 'SolarPACES / NREL' }],
+        assume: 'Generator efficiency is included in the 37.5% conversion efficiency.',
+      },
+      grid: {
+        name: 'Substation and grid connection', group: 'Electricity distribution',
+        role: 'Step up the voltage of the electricity and feed it into the grid.',
+        desc: 'The substation holds transformers, protection and meters. It matches the voltage to the line.',
+        how: ['A transformer raises the voltage to limit line losses.', 'Protection isolates the substation in case of a fault.', 'Meters measure the energy delivered.'],
+        links: ['generator'],
+        refs: [],
+        assume: 'Substation losses and the plant’s own consumption are not modelled: the figure shown is gross power.',
+      },
+      condenser: {
+        name: 'Air-cooled condenser', group: 'Cooling',
+        role: 'Cool the steam leaving the turbine without using water for cooling.',
+        desc: 'Fans blow air over roof-shaped panels carrying the steam. It condenses and returns as water to the steam generator. In a desert climate, this avoids evaporating large amounts of water.',
+        how: ['Exhaust steam flows through finned tubes.', 'Fans force air through them.', 'Condensed water goes back to the steam circuit.'],
+        links: ['turbine', 'steam'],
+        refs: [{ label: 'Water saved', value: 'over 80% with dry cooling', src: 'SolarPACES / NREL' }],
+        assume: 'A dry condenser loses efficiency in very hot weather: that effect is folded into the constant conversion efficiency, which is a simplification.',
+      },
+    },
+  };
+
+  const DICT = { fr, en };
+  function get(lang, key) {
+    let o = DICT[lang] || DICT.fr;
+    for (const k of key.split('.')) { if (o == null) return key; o = o[k]; }
+    return o == null ? key : o;
+  }
+  function t(lang, key, params) {
+    let s = get(lang, key);
+    if (typeof s !== 'string') return s;
+    if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? params[k] : m));
+    return s;
+  }
+  return { DICT, t, get };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const M = NoorModel, SC = NoorScene, I = NoorI18n;
+  const $ = (id) => document.getElementById(id);
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const Z0 = 1.25;
+  const DEF = { season: 'equinox', clarity: 1, cloud: false, frac: 0.7, soc0: 0.2 };
+
+  const st = {
+    lang: 'fr', params: Object.assign({}, DEF), hour: 13, playing: false, sel: null, hover: null,
+    e: 0, eT: 0, fx: 0, fxT: 0, fid: null, yaw: -0.62, pitch: 0.78, zoom: Z0, labels: false, phase: 0, day: null,
+  };
+  try { const l = localStorage.getItem('noor-lang'); if (l === 'fr' || l === 'en') st.lang = l; } catch (_) {}
+  const t = (k, p) => I.t(st.lang, k, p);
+  const nf = (v, d) => new Intl.NumberFormat(st.lang, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).format(v);
+  const pad = (n) => String(n).padStart(2, '0');
+  function fmtHour(h) {
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return st.lang === 'fr' ? hh + ' h ' + pad(mm) : pad(hh) + ':' + pad(mm);
+  }
+  const NB = ' ';
+  const u = (v, d, unit) => nf(v, d) + NB + unit;
+
+  const ICON = {
+    field: '<path d="M3 20h18M5 17l3-4 3 4M13 17l3-4 3 4M12 4v5M9 6l3-3 3 3"/>',
+    tower: '<path d="M10 21V8l2-4 2 4v13M8 21h8M10 13h4"/>',
+    receiver: '<rect x="8" y="7" width="8" height="9" rx="1"/><path d="M12 2v3M5 4l2 2M19 4l-2 2M9 16l-2 5M15 16l2 5"/>',
+    coldTank: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3 2.5 7 2.5s7-1.1 7-2.5V6"/>',
+    hotTank: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3 2.5 7 2.5s7-1.1 7-2.5V6M8 13c1.5-1.2 2.5 1.2 4 0s2.5 1.2 4 0"/>',
+    steam: '<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
+    turbine: '<circle cx="12" cy="12" r="2"/><path d="M12 10V3M13.8 13l6 3.4M10.2 13l-6 3.4"/>',
+    generator: '<circle cx="12" cy="12" r="8"/><path d="M13 7l-3 6h4l-3 6"/>',
+    grid: '<path d="M12 3v18M6 21l6-14 6 14M8 10h8M7 15h10M4 7h16"/>',
+    condenser: '<path d="M3 20l4-10h10l4 10zM12 4v6M8.5 6.5h7"/>',
+  };
+
+  /* ---------- état du modèle ---------- */
+  function recompute() { st.day = M.simulateDay(st.params); }
+  function cur() { return M.at(st.day, st.hour); }
+  function cumElec(hour) {
+    let s = 0; const idx = Math.floor(hour / M.K.DT);
+    for (let i = 0; i <= idx && i < st.day.steps.length; i++) s += st.day.steps[i].toBlock * M.K.ETA_CONV;
+    return s;
+  }
+
+  /* ---------- rendu 3D à la demande ---------- */
+  const canvas = $('model'), ctx = canvas.getContext('2d');
+  let raf = 0, last = 0, last3d = null, drawCount = 0, W = 0, H = 0, tweens = {};
+  function size() {
+    const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    const cw = Math.round(W * d), ch = Math.round(H * d);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function tween(key, to, dur) {
+    if (reduce || !dur) { st[key] = to; delete tweens[key]; return; }
+    tweens[key] = { from: st[key], to, t0: performance.now(), dur };
+  }
+  const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function invalidate() { if (!raf) raf = requestAnimationFrame(frame); }
+  function names() { const o = {}; for (const id of SC.PART_IDS) o[id] = t('p.' + id + '.name'); return o; }
+  function frame(ts) {
+    raf = 0;
+    const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+    let busy = false;
+    for (const k of Object.keys(tweens)) {
+      const tw = tweens[k], x = Math.min(1, (ts - tw.t0) / tw.dur);
+      st[k] = tw.from + (tw.to - tw.from) * ease(x);
+      if (x >= 1) { st[k] = tw.to; delete tweens[k]; } else busy = true;
+    }
+    if (st.playing) {
+      st.hour += dt * 1.6; if (st.hour >= 24) st.hour -= 24;
+      st.phase += dt; busy = true; syncUI(false);
+    } else if (busy) st.phase += dt;
+    draw();
+    if (busy) invalidate(); else last = 0;
+  }
+  function draw() {
+    size();
+    const s = cur();
+    const S = {
+      e: st.e, yaw: st.yaw, pitch: st.pitch, zoom: st.zoom, fx: st.fx, fid: st.fid, focusZoom: SC.FOCUS_ZOOM[st.fid] || 2,
+      sun: s.sun, solarMW: s.solarMW, dni: s.dni, recvFlow: s.solarMW > 5 ? Math.max(0.05, s.solarMW / 700) : 0,
+      blockFlow: s.toBlockMW / M.K.BLOCK_TH, socFrac: s.socFrac, selected: st.sel, hover: st.hover, phase: st.phase,
+      fanOn: s.toBlockMW > 0, labels: st.labels, names: names(),
+    };
+    last3d = SC.render(ctx, W, H, S);
+    drawCount++;
+  }
+  new ResizeObserver(() => invalidate()).observe(canvas);
+
+  /* ---------- sélection ---------- */
+  function select(id) {
+    st.sel = id || null;
+    if (id) { st.fid = id; tween('fx', 1, 600); } else tween('fx', 0, 500);
+    renderSheet(); renderCards(); renderSel();
+    invalidate();
+  }
+  function renderSel() {
+    const el = $('selName'), b = $('bOpen');
+    if (st.sel) { el.textContent = t('stage.selPrefix') + ' : ' + t('p.' + st.sel + '.name'); b.hidden = false; }
+    else { el.textContent = t('stage.selNone'); b.hidden = true; }
+  }
+  function renderCards() {
+    const box = $('cards');
+    if (!box.children.length || box.dataset.lang !== st.lang) {
+      box.dataset.lang = st.lang;
+      box.innerHTML = SC.PART_IDS.map((id) => '<button type="button" class="card" data-id="' + id + '" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><b>' + t('p.' + id + '.name') + '</b><small>' + t('p.' + id + '.group') + '</small></button>').join('');
+      box.querySelectorAll('.card').forEach((b) => b.addEventListener('click', () => select(st.sel === b.dataset.id ? null : b.dataset.id)));
+    }
+    box.querySelectorAll('.card').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.sel)));
+  }
+
+  /* ---------- fiche ---------- */
+  function liveRows(id, s) {
+    const R = [], up = s.sun.up > 0.02, ls = (k) => t('live.' + k);
+    const sol = s.solarMW, toB = s.toBlockMW, dis = s.dis / M.K.DT;
+    switch (id) {
+      case 'field':
+        R.push([ls('dni'), u(s.dni, 0, 'W/m²')]);
+        R.push([ls('sunElev'), up ? nf(s.sun.elev, 0) + '°' : '—']);
+        R.push([ls('tracking'), up ? ls('mirrors') : ls('stow')]);
+        R.push([ls('etaOpt'), up ? nf(s.eta * 100, 0) + NB + '%' : '—']);
+        R.push([ls('solar'), u(sol, 0, 'MWth')]);
+        if (s.spillMW > 0.5) R.push([ls('spill'), u(s.spillMW, 0, 'MWth')]);
+        break;
+      case 'tower': R.push([ls('recvIn'), u(sol, 0, 'MWth')]); R.push([ls('mode'), t('mode.' + s.mode)]); break;
+      case 'receiver':
+        R.push([ls('recvIn'), u(sol, 0, 'MWth')]);
+        R.push([ls('saltIn'), '≈ 300' + NB + '°C']);
+        R.push([ls('saltOut'), sol > 5 ? '> 550' + NB + '°C' : '—']);
+        break;
+      case 'coldTank':
+        R.push([ls('level'), u((1 - s.socFrac) * 100, 0, '%')]); R.push([ls('temp'), '≈ 300' + NB + '°C']); break;
+      case 'hotTank':
+        R.push([ls('level'), u(s.socFrac * 100, 0, '%')]);
+        R.push([ls('soc'), u(s.soc, 0, 'MWhth')]);
+        R.push([ls('temp'), '> 550' + NB + '°C']);
+        R.push([ls('inout'), s.charge > 1e-9 ? ls('charging') : s.dis > 1e-9 ? ls('discharging') : ls('idle')]);
+        if (s.spillMW > 0.5) R.push([ls('spill'), u(s.spillMW, 0, 'MWth')]);
+        break;
+      case 'steam':
+        R.push([ls('toBlock'), toB > 0 ? u(toB, 0, 'MWth') : ls('stopped')]);
+        R.push([ls('fromStore'), u(dis, 0, 'MWth')]); R.push([ls('mode'), t('mode.' + s.mode)]); break;
+      case 'turbine':
+        R.push([ls('steamHeat'), toB > 0 ? u(toB, 0, 'MWth') : ls('stopped')]);
+        R.push([ls('elec'), u(s.elecMW, 0, 'MW')]); break;
+      case 'generator': R.push([ls('elec'), u(s.elecMW, 0, 'MW')]); R.push([ls('dayEnergy'), u(cumElec(st.hour), 0, 'MWh')]); break;
+      case 'grid': R.push([ls('elec'), u(s.elecMW, 0, 'MW')]); R.push([ls('dayEnergy'), u(cumElec(st.hour), 0, 'MWh')]); break;
+      case 'condenser':
+        R.push([ls('rejected'), u(Math.max(0, toB - s.elecMW), 0, 'MWth')]);
+        R.push([ls('fan'), toB > 0 ? ls('fanOn') : ls('fanOff')]); break;
+    }
+    return R;
+  }
+  function liveHTML(id) {
+    const s = cur();
+    return liveRows(id, s).map((r) => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+  }
+  function renderSheet() {
+    const body = $('sheetBody'), id = st.sel;
+    if (!id) {
+      body.innerHTML = '<h2 id="sheetTitle">' + t('stage.title') + '</h2><p>' + t('sheet.empty') + '</p>' +
+        '<div class="nav"><button type="button" class="btn" id="bTour">' + t('sheet.tour') + '</button></div>';
+      $('bTour').addEventListener('click', () => select(SC.PART_IDS[0]));
+      return;
+    }
+    const P = (k) => t('p.' + id + '.' + k), idx = SC.PART_IDS.indexOf(id);
+    const how = I.get(st.lang, 'p.' + id + '.how'), links = I.get(st.lang, 'p.' + id + '.links'), refs = I.get(st.lang, 'p.' + id + '.refs');
+    body.innerHTML =
+      '<h2 id="sheetTitle" tabindex="-1">' + P('name') + '</h2><p class="group">' + t('sheet.group') + ' : ' + P('group') + '</p>' +
+      '<p>' + P('desc') + '</p>' +
+      '<h3>' + t('sheet.role') + '</h3><p>' + P('role') + '</p>' +
+      '<h3>' + t('sheet.how') + '</h3><ol>' + how.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+      '<h3>' + t('sheet.live') + '</h3><dl class="live" id="liveDl">' + liveHTML(id) + '</dl>' +
+      (refs.length ? '<h3>' + t('sheet.ref') + '</h3><ul class="refs-list">' + refs.map((r) => '<li>' + r.label + ' : <b>' + r.value + '</b><small>' + r.src + '</small></li>').join('') + '</ul>' : '') +
+      '<h3>' + t('sheet.assumptions') + '</h3><p class="assume">' + P('assume') + '</p>' +
+      '<h3>' + t('sheet.links') + '</h3><div class="chips">' + links.map((l) => '<button type="button" class="chip" data-id="' + l + '">' + t('p.' + l + '.name') + '</button>').join('') + '</div>' +
+      '<div class="nav"><button type="button" class="btn" id="bPrev">← ' + t('sheet.prev') + '</button><button type="button" class="btn" id="bNext">' + t('sheet.next') + ' →</button></div>';
+    body.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => select(b.dataset.id)));
+    $('bPrev').addEventListener('click', () => select(SC.PART_IDS[(idx + SC.PART_IDS.length - 1) % SC.PART_IDS.length]));
+    $('bNext').addEventListener('click', () => select(SC.PART_IDS[(idx + 1) % SC.PART_IDS.length]));
+    $('sheet').setAttribute('aria-labelledby', 'sheetTitle');
+  }
+
+  /* ---------- tuiles, KPI, courbes ---------- */
+  function renderTiles() {
+    const s = cur();
+    $('tiles').innerHTML =
+      '<div class="tile"><span>' + t('live.dni') + '</span><strong>' + u(s.dni, 0, 'W/m²') + '</strong></div>' +
+      '<div class="tile"><span>' + t('live.elec') + '</span><strong>' + u(s.elecMW, 0, 'MW') + '</strong></div>' +
+      '<div class="tile"><span>' + t('live.soc') + '</span><strong>' + u(s.socFrac * 100, 0, '%') + '</strong></div>' +
+      '<div class="tile"><span>' + t('live.mode') + '</span><strong style="font-size:16px">' + t('mode.' + s.mode) + '</strong></div>';
+    $('modeMsg').textContent = t('msg.' + s.mode);
+    $('stageNote').textContent = t('stage.mirrorsNote', { n: nf(SC.MIRROR_COUNT) }) + (st.eT ? ' ' + t('stage.explodedNote') : '');
+  }
+  function renderKpis() {
+    const T = st.day.totals;
+    $('kpis').innerHTML =
+      '<div class="tile"><span>' + t('sim.kElec') + '</span><strong>' + u(T.elec, 0, 'MWh') + '</strong></div>' +
+      '<div class="tile"><span>' + t('sim.kNight') + '</span><strong>' + nf(T.nightHours, 1) + NB + 'h</strong></div>' +
+      '<div class="tile"><span>' + t('sim.kSpill') + '</span><strong>' + u(T.spill, 0, 'MWhth') + '</strong></div>' +
+      '<div class="tile"><span>' + t('sim.kSoc') + '</span><strong>' + nf(T.socMin / M.K.CAP * 100, 0) + ' / ' + nf(T.socMax / M.K.CAP * 100, 0) + NB + '%</strong></div>';
+    $('closure').textContent = t('sim.closure', { r: nf(Math.abs(T.residual), 6) });
+    $('legend').innerHTML =
+      '<li><i style="background:#b8390a"></i>' + t('sim.sCaptured') + '</li><li><i style="background:#1f2328"></i>' + t('sim.sToBlock') + '</li><li><i style="background:#8a8f96"></i>' + t('sim.sSpill') + '</li>';
+  }
+  function svgChart(el, o) {
+    const w = Math.max(280, el.clientWidth || 600), h = o.h, L = 52, Rr = 12, Tp = 10, B = 28;
+    const X = (hr) => L + (hr / 24) * (w - L - Rr), Y = (v) => Tp + (1 - v / o.max) * (h - Tp - B);
+    let s = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + o.alt.replace(/"/g, '&quot;') + '" data-w="' + w + '">';
+    // nuit
+    const steps = st.day.steps; let n0 = null;
+    steps.forEach((p, i) => {
+      const night = p.sun.up <= 0.0;
+      if (night && n0 === null) n0 = p.hour;
+      if ((!night || i === steps.length - 1) && n0 !== null) { const n1 = night ? 24 : p.hour; s += '<rect x="' + X(n0) + '" y="' + Tp + '" width="' + (X(n1) - X(n0)) + '" height="' + (h - Tp - B) + '" fill="#e6e0d2"/>'; n0 = null; }
+    });
+    for (const g of o.grid) s += '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="#d9cfbd"/><text x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + o.fmt(g) + '</text>';
+    for (let hr = 0; hr <= 24; hr += 4) s += '<text x="' + X(hr) + '" y="' + (h - 8) + '" text-anchor="middle">' + (st.lang === 'fr' ? hr + ' h' : pad(hr) + ':00') + '</text>';
+    for (const sr of o.series) {
+      const pts = steps.map((p) => X(p.hour + M.K.DT / 2) + ',' + Y(sr.v(p)));
+      if (sr.area) s += '<polygon points="' + X(0) + ',' + Y(0) + ' ' + pts.join(' ') + ' ' + X(24) + ',' + Y(0) + '" fill="' + sr.color + '" fill-opacity="' + sr.area + '"/>';
+      s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + sr.color + '" stroke-width="' + (sr.w || 2) + '"/>';
+    }
+    s += '<line class="cur" x1="' + X(st.hour) + '" x2="' + X(st.hour) + '" y1="' + Tp + '" y2="' + (h - B) + '" stroke="#1f2328" stroke-width="2"/>';
+    s += '<rect class="hit" x="' + L + '" y="' + Tp + '" width="' + (w - L - Rr) + '" height="' + (h - Tp - B) + '" fill="transparent" style="cursor:ew-resize"/></svg>';
+    el.innerHTML = s;
+    const svg = el.firstChild;
+    let down = false;
+    const setFrom = (e) => { const r = svg.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * w; setHour(Math.min(23.75, Math.max(0, Math.round((x - L) / (w - L - Rr) * 24 * 4) / 4))); };
+    svg.addEventListener('pointerdown', (e) => { down = true; svg.setPointerCapture(e.pointerId); setFrom(e); });
+    svg.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
+    svg.addEventListener('pointerup', () => { down = false; }); svg.addEventListener('pointercancel', () => { down = false; });
+  }
+  function renderCharts() {
+    const T = st.day.totals, steps = st.day.steps;
+    let pk = steps[0], smin = 100, smax = 0;
+    for (const p of steps) { if (p.solarMW > pk.solarMW) pk = p; smin = Math.min(smin, p.socFrac * 100); smax = Math.max(smax, p.socFrac * 100); }
+    const alt = t('sim.chartAlt', { peak: nf(pk.solarMW, 0), hpeak: fmtHour(pk.hour), smin: nf(smin, 0), smax: nf(smax, 0), night: nf(T.nightHours, 1) });
+    svgChart($('chartHeat'), { h: 210, max: 800, grid: [0, 200, 400, 600, 800], fmt: (v) => nf(v, 0), alt,
+      series: [{ v: (p) => p.solarMW, color: '#b8390a', area: 0.16 }, { v: (p) => p.spillMW, color: '#8a8f96', area: 0.5, w: 1 }, { v: (p) => p.toBlockMW, color: '#1f2328' }] });
+    svgChart($('chartSoc'), { h: 130, max: 100, grid: [0, 50, 100], fmt: (v) => v + ' %', alt: t('sim.chartSoc'),
+      series: [{ v: (p) => p.socFrac * 100, color: '#1f7a8c', area: 0.25 }] });
+  }
+  function moveCursor() {
+    for (const id of ['chartHeat', 'chartSoc']) {
+      const svg = $(id).firstChild; if (!svg) continue;
+      const w = +svg.dataset.w, x = 52 + (st.hour / 24) * (w - 52 - 12), c = svg.querySelector('.cur');
+      if (c) { c.setAttribute('x1', x); c.setAttribute('x2', x); }
+    }
+  }
+
+  /* ---------- synchronisation ---------- */
+  function syncUI(full) {
+    $('hour').value = st.hour; $('hourOut').textContent = fmtHour(st.hour);
+    renderTiles(); moveCursor();
+    const dl = $('liveDl'); if (dl && st.sel) dl.innerHTML = liveHTML(st.sel);
+    if (full) renderSheet();
+  }
+  function setHour(h) { st.hour = h; syncUI(false); invalidate(); }
+  function paramsUI() {
+    const p = st.params;
+    $('season').value = p.season; $('clarity').value = Math.round(p.clarity * 100); $('cloud').checked = p.cloud;
+    $('frac').value = Math.round(p.frac * 100); $('soc0').value = Math.round(p.soc0 * 100);
+    $('clarityOut').textContent = Math.round(p.clarity * 100) + NB + '%'; $('fracOut').textContent = Math.round(p.frac * 100) + NB + '%'; $('soc0Out').textContent = Math.round(p.soc0 * 100) + NB + '%';
+  }
+  function onParams() {
+    st.params = { season: $('season').value, clarity: $('clarity').value / 100, cloud: $('cloud').checked, frac: $('frac').value / 100, soc0: $('soc0').value / 100 };
+    recompute(); paramsUI(); renderKpis(); renderCharts(); syncUI(true); invalidate();
+  }
+
+  /* ---------- textes ---------- */
+  function applyLang() {
+    document.documentElement.lang = st.lang; document.title = t('meta.title');
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+    $('lang').textContent = t('head.langBtn'); $('lang').setAttribute('aria-label', t('head.langAria'));
+    canvas.setAttribute('aria-label', t('stage.aria'));
+    const so = $('season').options; so[0].textContent = t('sim.winter'); so[1].textContent = t('sim.equinox'); so[2].textContent = t('sim.summer');
+    $('bPlay').textContent = st.playing ? t('stage.pause') : t('stage.play');
+    $('steps').innerHTML = I.get(st.lang, 'chain.steps').map((s) => '<li><button type="button" data-id="' + s.id + '"><b>' + s.t + '</b><small>' + s.d + '</small></button></li>').join('');
+    $('steps').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => select(b.dataset.id)));
+    const rows = I.get(st.lang, 'refs.rows'), ass = I.get(st.lang, 'refs.assumptions');
+    $('tPub').innerHTML = rows.map((r) => '<tr><td>' + r.k + '</td><td><b>' + r.v + '</b><small>' + r.s + '</small></td></tr>').join('');
+    $('tAss').innerHTML = ass.map((r) => '<tr><td>' + r.k + '</td><td><b>' + r.v + '</b><span class="tag">' + (st.lang === 'fr' ? 'illustratif' : 'illustrative') + '</span></td></tr>').join('');
+    $('cards').innerHTML = '';
+    renderCards(); renderSel(); renderSheet(); renderKpis(); renderCharts(); syncUI(false); paramsUI();
+    $('bExplode').setAttribute('aria-pressed', String(!!st.eT)); $('bRecompose').setAttribute('aria-pressed', String(!st.eT));
+    $('bLabels').setAttribute('aria-pressed', String(st.labels));
+    invalidate();
+  }
+
+  /* ---------- interactions de la scène ---------- */
+  const pts = new Map(); let drag = null, pinch = 0;
+  const clampv = (v, a, b) => Math.max(a, Math.min(b, v));
+  function hitAt(cx, cy) {
+    if (!last3d) return null;
+    const r = canvas.getBoundingClientRect();
+    return SC.hitTest(last3d.hits, last3d.labels, cx - r.left, cy - r.top, 16);
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId);
+    if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, moved: false };
+    if (pts.size === 2) { const a = [...pts.values()]; pinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (drag) drag.moved = true; }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) {
+      if (e.pointerType === 'mouse') { const id = hitAt(e.clientX, e.clientY); if (id !== st.hover) { st.hover = id; canvas.style.cursor = id ? 'pointer' : 'grab'; invalidate(); } }
+      return;
+    }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const a = [...pts.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+      if (pinch) { st.zoom = clampv(st.zoom * d / pinch, 0.6, 6); invalidate(); } pinch = d; return;
+    }
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) { st.yaw += dx * 0.008; st.pitch = clampv(st.pitch + dy * 0.006, 0.25, 1.35); drag.x = e.clientX; drag.y = e.clientY; invalidate(); }
+  });
+  function endPtr(e, cancelled) {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = 0;
+    if (drag && pts.size === 0) {
+      if (!drag.moved && !cancelled) { const id = hitAt(e.clientX, e.clientY); select(id); }
+      drag = null;
+    }
+  }
+  canvas.addEventListener('pointerup', (e) => endPtr(e, false));
+  canvas.addEventListener('pointercancel', (e) => endPtr(e, true));
+  canvas.addEventListener('pointerleave', () => { if (st.hover) { st.hover = null; invalidate(); } });
+  canvas.addEventListener('wheel', (e) => {
+    if (!(e.ctrlKey || e.metaKey || document.activeElement === canvas)) return;
+    e.preventDefault(); st.zoom = clampv(st.zoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.6, 6); invalidate();
+  }, { passive: false });
+  canvas.addEventListener('keydown', (e) => {
+    const k = e.key; let h = true;
+    if (k === 'ArrowLeft') st.yaw -= 0.1; else if (k === 'ArrowRight') st.yaw += 0.1;
+    else if (k === 'ArrowUp') st.pitch = clampv(st.pitch - 0.06, 0.25, 1.35); else if (k === 'ArrowDown') st.pitch = clampv(st.pitch + 0.06, 0.25, 1.35);
+    else if (k === '+' || k === '=') st.zoom = clampv(st.zoom * 1.12, 0.6, 6); else if (k === '-') st.zoom = clampv(st.zoom / 1.12, 0.6, 6);
+    else if (k === 'Escape') select(null); else if (k === 'Home') resetView(); else h = false;
+    if (h) { e.preventDefault(); invalidate(); }
+  });
+  function resetView() { tween('yaw', -0.62, 400); tween('pitch', 0.78, 400); tween('zoom', Z0, 400); st.sel = null; tween('fx', 0, 500); renderSheet(); renderCards(); renderSel(); invalidate(); }
+  function setExplode(on) {
+    st.eT = on ? 1 : 0; tween('e', st.eT, 900); tween('zoom', on ? Math.min(st.zoom, 1) : Z0, 900);
+    $('bExplode').setAttribute('aria-pressed', String(on)); $('bRecompose').setAttribute('aria-pressed', String(!on));
+    renderTiles(); invalidate();
+  }
+  $('bExplode').addEventListener('click', () => setExplode(true));
+  $('bRecompose').addEventListener('click', () => setExplode(false));
+  $('bLabels').addEventListener('click', () => { st.labels = !st.labels; $('bLabels').setAttribute('aria-pressed', String(st.labels)); invalidate(); });
+  $('bReset').addEventListener('click', resetView);
+  $('bZoomIn').addEventListener('click', () => { st.zoom = clampv(st.zoom * 1.2, 0.6, 6); invalidate(); });
+  $('bZoomOut').addEventListener('click', () => { st.zoom = clampv(st.zoom / 1.2, 0.6, 6); invalidate(); });
+  $('bOpen').addEventListener('click', () => { const h = $('sheetTitle'); $('sheet').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); if (h) h.focus({ preventScroll: true }); });
+  $('bPlay').addEventListener('click', () => {
+    st.playing = !st.playing; $('bPlay').textContent = st.playing ? t('stage.pause') : t('stage.play'); last = 0; invalidate();
+  });
+  $('hour').addEventListener('input', (e) => setHour(+e.target.value));
+  ['season', 'clarity', 'cloud', 'frac', 'soc0'].forEach((id) => $(id).addEventListener('input', onParams));
+  $('bSimReset').addEventListener('click', () => { st.params = Object.assign({}, DEF); recompute(); paramsUI(); renderKpis(); renderCharts(); syncUI(true); invalidate(); });
+  $('lang').addEventListener('click', () => { st.lang = st.lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('noor-lang', st.lang); } catch (_) {} applyLang(); });
+  let rs = 0; window.addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { renderCharts(); invalidate(); }, 120); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { st.playing = false; $('bPlay').textContent = t('stage.play'); } });
+
+  if (window.matchMedia && matchMedia('(max-width:560px)').matches) $('intro').removeAttribute('open');
+  recompute(); applyLang(); invalidate();
+  window.__noor = { st, select, setHour, draws: () => drawCount, hits: () => last3d, hitAt, setExplode, tweens: () => tweens };
+})();
+
+</script>
+</body>
+</html>
